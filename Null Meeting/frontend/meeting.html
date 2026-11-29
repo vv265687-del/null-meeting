@@ -1805,23 +1805,14 @@ function createPeerConnection(
     participantId
 ) {
 
-    console.log(
-        "Creating peer connection:",
-        participantId
-    );
-
-
-    if (
-        peerConnections[
-            participantId
-        ]
-    ) {
-
-        return peerConnections[
-            participantId
-        ];
-
+    if (peerConnections[participantId]) {
+        console.log("Reusing existing peer connection:", participantId,
+            peerConnections[participantId].connectionState,
+            peerConnections[participantId].signalingState);
+        return peerConnections[participantId];
     }
+
+    console.log("Actually creating NEW peer connection:", participantId);
 
 
     createRemoteCard(
@@ -1857,8 +1848,14 @@ function createPeerConnection(
         );
 
 
-    remoteVideo.srcObject =
-        remoteStream;
+    if (remoteVideo) {
+        remoteVideo.autoplay = true;
+        remoteVideo.playsInline = true;
+        remoteVideo.srcObject = remoteStream;
+        remoteVideo.muted = false;
+    } else {
+        console.error("Remote video element not found:", `video-${participantId}`);
+    }
 
 
     /* -----------------------------------------------------
@@ -1887,137 +1884,144 @@ function createPeerConnection(
        RECEIVE REMOTE TRACKS
     ----------------------------------------------------- */
 
-    peerConnection.ontrack =
-        function(event) {
+    peerConnection.ontrack = function(event) {
+        console.log("REMOTE TRACK:", participantId, {
+            kind: event.track?.kind,
+            id: event.track?.id,
+            readyState: event.track?.readyState,
+            streams: event.streams?.length || 0
+        });
 
-            console.log(
-                "Remote track received:",
-                participantId
-            );
-
-
-            const streams =
-                event.streams;
-
-
-            if (streams.length > 0) {
-
-                streams[0]
-                    .getTracks()
-                    .forEach(
-                        track => {
-
-                            const exists =
-                                remoteStream
-                                    .getTracks()
-                                    .some(
-                                        existingTrack =>
-                                            existingTrack.id ===
-                                            track.id
-                                    );
-
-
-                            if (!exists) {
-
-                                remoteStream.addTrack(
-                                    track
-                                );
-
-                            }
-
-                        }
-                    );
-
+        if (event.streams && event.streams[0]) {
+            for (const track of event.streams[0].getTracks()) {
+                if (!remoteStream.getTracks().some(t => t.id === track.id)) {
+                    remoteStream.addTrack(track);
+                }
             }
-            else {
+        } else if (event.track &&
+                   !remoteStream.getTracks().some(t => t.id === event.track.id)) {
+            remoteStream.addTrack(event.track);
+        }
 
-                remoteStream.addTrack(
-                    event.track
-                );
-
+        if (remoteVideo) {
+            remoteVideo.srcObject = remoteStream;
+            remoteVideo.style.display = "block";
+            const playPromise = remoteVideo.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(error => {
+                    console.warn("Remote video autoplay was blocked:", participantId, error);
+                });
             }
+        }
 
+        const placeholder = document.getElementById(`placeholder-${participantId}`);
+        if (placeholder) placeholder.style.display = "none";
 
-            remoteVideo.style.display =
-                "block";
-
-
-            const placeholder =
-                document.getElementById(
-                    `placeholder-${participantId}`
-                );
-
-
-            if (placeholder) {
-
-                placeholder.style.display =
-                    "none";
-
-            }
-
-
-            setRemoteStatus(
-                participantId,
-                "Connected",
-                true
-            );
-
-        };
+        setRemoteStatus(participantId, "Media received", true);
+    };
 
 
     /* -----------------------------------------------------
        ICE
     ----------------------------------------------------- */
 
-    peerConnection.onicecandidate =
-        function(event) {
-
-            if (
-                event.candidate &&
-                websocket &&
-                websocket.readyState ===
-                    WebSocket.OPEN
-            ) {
-
-                websocket.send(
-                    JSON.stringify({
-
-                        type:
-                            "ice-candidate",
-
-                        target_id:
-                            participantId,
-
-                        candidate:
-                            event.candidate
-
-                    })
-                );
-
+    peerConnection.onicecandidate = function(event) {
+        if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+            if (event.candidate) {
+                console.warn("ICE candidate generated but WebSocket is not open:", participantId);
             }
+            return;
+        }
 
-        };
+        // Send regular candidates and the end-of-candidates marker.
+        const candidate = event.candidate ? event.candidate.toJSON() : null;
+
+        if (candidate) {
+            const candidateLine = candidate.candidate || "";
+            const typeMatch = candidateLine.match(/ typ (host|srflx|prflx|relay)(?: |$)/);
+            console.log("LOCAL ICE CANDIDATE:", participantId, {
+                type: typeMatch ? typeMatch[1] : "unknown",
+                protocol: candidateLine.match(/ udp | tcp /)?.[0]?.trim() || "unknown",
+                sdpMid: candidate.sdpMid,
+                sdpMLineIndex: candidate.sdpMLineIndex
+            });
+        } else {
+            console.log("LOCAL ICE GATHERING COMPLETE:", participantId);
+        }
+
+        websocket.send(JSON.stringify({
+            type: "ice-candidate",
+            target_id: participantId,
+            candidate: candidate
+        }));
+    };
+
+    peerConnection.onicecandidateerror = function(event) {
+        console.error("ICE CANDIDATE ERROR:", participantId, {
+            errorCode: event.errorCode,
+            errorText: event.errorText,
+            url: event.url,
+            address: event.address,
+            port: event.port
+        });
+    };
+
+    peerConnection.onicegatheringstatechange = function() {
+        console.log("ICE GATHERING STATE:", participantId,
+            peerConnection.iceGatheringState);
+    };
 
 
     /* -----------------------------------------------------
        CONNECTION STATE
     ----------------------------------------------------- */
 
-    peerConnection.oniceconnectionstatechange =
-        function() {
-            console.log(
-                "ICE connection:",
-                participantId,
-                peerConnection.iceConnectionState
-            );
+    peerConnection.oniceconnectionstatechange = async function() {
+        const state = peerConnection.iceConnectionState;
+        console.log("ICE CONNECTION STATE:", participantId, state);
 
-            if (peerConnection.iceConnectionState === "failed") {
-                console.error(
-                    "ICE failed for peer. A TURN relay may be required on this network:",
-                    participantId
-                );
+        if (state === "connected" || state === "completed") {
+            setRemoteStatus(participantId, "Connected", true);
+        } else if (state === "checking") {
+            setRemoteStatus(participantId, "Checking network...");
+        } else if (state === "disconnected") {
+            setRemoteStatus(participantId, "Network interrupted");
+        } else if (state === "failed") {
+            setRemoteStatus(participantId, "ICE failed");
+
+            try {
+                const stats = await peerConnection.getStats();
+                stats.forEach(report => {
+                    if (report.type === "candidate-pair" &&
+                        (report.nominated || report.state === "succeeded" ||
+                         report.state === "failed")) {
+                        console.error("ICE CANDIDATE PAIR:", participantId, {
+                            state: report.state,
+                            nominated: report.nominated,
+                            localCandidateId: report.localCandidateId,
+                            remoteCandidateId: report.remoteCandidateId,
+                            bytesSent: report.bytesSent,
+                            bytesReceived: report.bytesReceived
+                        });
+                    }
+                    if (report.type === "local-candidate" ||
+                        report.type === "remote-candidate") {
+                        console.log("ICE CANDIDATE DETAIL:", participantId, {
+                            candidateType: report.candidateType,
+                            protocol: report.protocol,
+                            address: report.address,
+                            port: report.port,
+                            relayProtocol: report.relayProtocol,
+                            url: report.url,
+                            reportType: report.type
+                        });
+                    }
+                });
+            } catch (error) {
+                console.error("Could not read ICE diagnostics:", participantId, error);
             }
-        };
+        }
+    };
 
 
     peerConnection.onsignalingstatechange =
@@ -2034,9 +2038,13 @@ function createPeerConnection(
         function() {
 
             console.log(
-                "Connection:",
+                "PEER CONNECTION STATE:",
                 participantId,
-                peerConnection.connectionState
+                peerConnection.connectionState,
+                "| ICE:",
+                peerConnection.iceConnectionState,
+                "| signaling:",
+                peerConnection.signalingState
             );
 
 
@@ -2222,27 +2230,36 @@ async function handleAnswer(senderId, answer) {
 ========================================================= */
 
 async function handleIceCandidate(senderId, candidate) {
-    // ICE can arrive before the offer creates a peer connection, or before
-    // setRemoteDescription completes. Queue it rather than silently dropping it.
-    if (!pendingIceCandidates[senderId]) {
-        pendingIceCandidates[senderId] = [];
-    }
+    console.log("REMOTE ICE CANDIDATE MESSAGE:", senderId, candidate ? {
+        candidate: candidate.candidate,
+        sdpMid: candidate.sdpMid,
+        sdpMLineIndex: candidate.sdpMLineIndex
+    } : "end-of-candidates");
 
-    const peerConnection = peerConnections[senderId];
-    if (!peerConnection || !peerConnection.remoteDescription) {
-        pendingIceCandidates[senderId].push(candidate);
-        console.log("ICE candidate queued:", senderId);
+    if (ignoreOffer[senderId]) {
+        console.warn("Ignoring ICE candidate for ignored offer:", senderId);
         return;
     }
 
-    if (ignoreOffer[senderId]) return;
+    const peerConnection = peerConnections[senderId];
+
+    if (!peerConnection || !peerConnection.remoteDescription) {
+        if (!pendingIceCandidates[senderId]) {
+            pendingIceCandidates[senderId] = [];
+        }
+        pendingIceCandidates[senderId].push(candidate);
+        console.log("ICE candidate queued:", senderId,
+            "queue length:", pendingIceCandidates[senderId].length);
+        return;
+    }
 
     try {
-        await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+        await peerConnection.addIceCandidate(
+            candidate ? new RTCIceCandidate(candidate) : null
+        );
+        console.log("Remote ICE candidate added:", senderId);
     } catch (error) {
-        if (!ignoreOffer[senderId]) {
-            console.error("ICE candidate error:", senderId, error);
-        }
+        console.error("Remote ICE candidate add failed:", senderId, error);
     }
 }
 
@@ -2251,20 +2268,21 @@ async function flushPendingIceCandidates(senderId) {
     const peerConnection = peerConnections[senderId];
     const candidates = pendingIceCandidates[senderId] || [];
 
-    if (!peerConnection || !peerConnection.remoteDescription || candidates.length === 0) {
+    if (!peerConnection || !peerConnection.remoteDescription || !candidates.length) {
         return;
     }
 
-    // Remove the queue before processing to avoid re-entrancy duplicates.
     delete pendingIceCandidates[senderId];
+    console.log("Flushing queued ICE candidates:", senderId, candidates.length);
 
     for (const candidate of candidates) {
+        if (ignoreOffer[senderId]) break;
         try {
-            await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+            await peerConnection.addIceCandidate(
+                candidate ? new RTCIceCandidate(candidate) : null
+            );
         } catch (error) {
-            if (!ignoreOffer[senderId]) {
-                console.error("Queued ICE candidate error:", senderId, error);
-            }
+            console.error("Queued ICE candidate add failed:", senderId, error);
         }
     }
 }
