@@ -1424,6 +1424,13 @@ let screenSharing = false;
 
 const peerConnections = {};
 
+// Per-peer WebRTC negotiation state. These maps prevent duplicate offers,
+// handle simultaneous offers, and retain ICE candidates received too early.
+const pendingIceCandidates = {};
+const makingOffer = {};
+const ignoreOffer = {};
+const isSettingRemoteAnswerPending = {};
+
 
 /* =========================================================
    REMOTE STREAMS
@@ -1996,6 +2003,33 @@ function createPeerConnection(
        CONNECTION STATE
     ----------------------------------------------------- */
 
+    peerConnection.oniceconnectionstatechange =
+        function() {
+            console.log(
+                "ICE connection:",
+                participantId,
+                peerConnection.iceConnectionState
+            );
+
+            if (peerConnection.iceConnectionState === "failed") {
+                console.error(
+                    "ICE failed for peer. A TURN relay may be required on this network:",
+                    participantId
+                );
+            }
+        };
+
+
+    peerConnection.onsignalingstatechange =
+        function() {
+            console.log(
+                "Signaling state:",
+                participantId,
+                peerConnection.signalingState
+            );
+        };
+
+
     peerConnection.onconnectionstatechange =
         function() {
 
@@ -2074,143 +2108,81 @@ async function createOfferForParticipant(
     participantId
 ) {
 
+    const peerConnection = createPeerConnection(participantId);
+
     try {
-
-        const peerConnection =
-            createPeerConnection(
-                participantId
-            );
-
-
-        const offer =
-            await peerConnection.createOffer();
-
-
-        await peerConnection.setLocalDescription(
-            offer
-        );
-
-
-        if (
-            websocket &&
-            websocket.readyState ===
-                WebSocket.OPEN
-        ) {
-
-            websocket.send(
-                JSON.stringify({
-
-                    type:
-                        "offer",
-
-                    target_id:
-                        participantId,
-
-                    offer:
-                        offer
-
-                })
-            );
-
+        // Do not start another offer while this peer is already negotiating.
+        if (makingOffer[participantId] || peerConnection.signalingState !== "stable") {
+            console.log("Skipping duplicate offer:", participantId, peerConnection.signalingState);
+            return;
         }
 
+        makingOffer[participantId] = true;
 
-        console.log(
-            "Offer sent:",
-            participantId
-        );
+        const offer = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offer);
 
+        if (websocket && websocket.readyState === WebSocket.OPEN) {
+            websocket.send(JSON.stringify({
+                type: "offer",
+                target_id: participantId,
+                offer: peerConnection.localDescription
+            }));
+            console.log("Offer sent:", participantId);
+        } else {
+            console.warn("Cannot send offer; WebSocket is not open:", participantId);
+        }
+    } catch (error) {
+        console.error("Create offer error:", participantId, error);
+    } finally {
+        makingOffer[participantId] = false;
     }
-    catch (error) {
-
-        console.error(
-            "Create offer error:",
-            error
-        );
-
-    }
-
 }
 
 
 /* =========================================================
-   HANDLE OFFER
+   HANDLE OFFER (PERFECT NEGOTIATION / GLARE HANDLING)
 ========================================================= */
 
-async function handleOffer(
-    senderId,
-    offer
-) {
+async function handleOffer(senderId, offer) {
+    const peerConnection = createPeerConnection(senderId);
+
+    // Use a deterministic polite/impolite role so both peers make
+    // the same decision if they happen to send offers simultaneously.
+    const polite = String(localParticipantId) > String(senderId);
+    const offerCollision = makingOffer[senderId] ||
+        (peerConnection.signalingState !== "stable" &&
+         !isSettingRemoteAnswerPending[senderId]);
+
+    ignoreOffer[senderId] = !polite && offerCollision;
+    if (ignoreOffer[senderId]) {
+        console.warn("Ignoring colliding offer:", senderId);
+        return;
+    }
 
     try {
-
-        console.log(
-            "Offer received:",
-            senderId
-        );
-
-
-        const peerConnection =
-            createPeerConnection(
-                senderId
-            );
-
-
-        await peerConnection.setRemoteDescription(
-            new RTCSessionDescription(
-                offer
-            )
-        );
-
-
-        const answer =
-            await peerConnection.createAnswer();
-
-
-        await peerConnection.setLocalDescription(
-            answer
-        );
-
-
-        if (
-            websocket &&
-            websocket.readyState ===
-                WebSocket.OPEN
-        ) {
-
-            websocket.send(
-                JSON.stringify({
-
-                    type:
-                        "answer",
-
-                    target_id:
-                        senderId,
-
-                    answer:
-                        answer
-
-                })
-            );
-
+        if (offerCollision && polite) {
+            console.log("Resolving offer collision; rolling back local offer:", senderId);
+            await peerConnection.setLocalDescription({ type: "rollback" });
         }
 
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+        await flushPendingIceCandidates(senderId);
 
-        console.log(
-            "Answer sent:",
-            senderId
-        );
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
 
+        if (websocket && websocket.readyState === WebSocket.OPEN) {
+            websocket.send(JSON.stringify({
+                type: "answer",
+                target_id: senderId,
+                answer: peerConnection.localDescription
+            }));
+            console.log("Answer sent:", senderId);
+        }
+    } catch (error) {
+        console.error("Handle offer error:", senderId, error);
     }
-    catch (error) {
-
-        console.error(
-            "Handle offer error:",
-            error
-        );
-
-    }
-
 }
 
 
@@ -2218,97 +2190,83 @@ async function handleOffer(
    HANDLE ANSWER
 ========================================================= */
 
-async function handleAnswer(
-    senderId,
-    answer
-) {
+async function handleAnswer(senderId, answer) {
+    const peerConnection = peerConnections[senderId];
+
+    if (!peerConnection) {
+        console.warn("Answer received without peer connection:", senderId);
+        return;
+    }
+
+    // Ignore stale/duplicate answers instead of throwing InvalidStateError.
+    if (peerConnection.signalingState !== "have-local-offer") {
+        console.warn("Ignoring unexpected answer:", senderId, peerConnection.signalingState);
+        return;
+    }
 
     try {
-
-        const peerConnection =
-            peerConnections[
-                senderId
-            ];
-
-
-        if (!peerConnection) {
-
-            console.warn(
-                "Peer connection not found:",
-                senderId
-            );
-
-            return;
-
-        }
-
-
-        await peerConnection.setRemoteDescription(
-            new RTCSessionDescription(
-                answer
-            )
-        );
-
-
-        console.log(
-            "Answer accepted:",
-            senderId
-        );
-
+        isSettingRemoteAnswerPending[senderId] = true;
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+        await flushPendingIceCandidates(senderId);
+        console.log("Answer accepted:", senderId);
+    } catch (error) {
+        console.error("Handle answer error:", senderId, error);
+    } finally {
+        isSettingRemoteAnswerPending[senderId] = false;
     }
-    catch (error) {
-
-        console.error(
-            "Handle answer error:",
-            error
-        );
-
-    }
-
 }
 
 
 /* =========================================================
-   HANDLE ICE
+   HANDLE ICE CANDIDATES
 ========================================================= */
 
-async function handleIceCandidate(
-    senderId,
-    candidate
-) {
+async function handleIceCandidate(senderId, candidate) {
+    // ICE can arrive before the offer creates a peer connection, or before
+    // setRemoteDescription completes. Queue it rather than silently dropping it.
+    if (!pendingIceCandidates[senderId]) {
+        pendingIceCandidates[senderId] = [];
+    }
+
+    const peerConnection = peerConnections[senderId];
+    if (!peerConnection || !peerConnection.remoteDescription) {
+        pendingIceCandidates[senderId].push(candidate);
+        console.log("ICE candidate queued:", senderId);
+        return;
+    }
+
+    if (ignoreOffer[senderId]) return;
 
     try {
-
-        const peerConnection =
-            peerConnections[
-                senderId
-            ];
-
-
-        if (!peerConnection) {
-
-            return;
-
+        await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (error) {
+        if (!ignoreOffer[senderId]) {
+            console.error("ICE candidate error:", senderId, error);
         }
-
-
-        await peerConnection.addIceCandidate(
-            new RTCIceCandidate(
-                candidate
-            )
-        );
-
-
     }
-    catch (error) {
+}
 
-        console.error(
-            "ICE error:",
-            error
-        );
 
+async function flushPendingIceCandidates(senderId) {
+    const peerConnection = peerConnections[senderId];
+    const candidates = pendingIceCandidates[senderId] || [];
+
+    if (!peerConnection || !peerConnection.remoteDescription || candidates.length === 0) {
+        return;
     }
 
+    // Remove the queue before processing to avoid re-entrancy duplicates.
+    delete pendingIceCandidates[senderId];
+
+    for (const candidate of candidates) {
+        try {
+            await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch (error) {
+            if (!ignoreOffer[senderId]) {
+                console.error("Queued ICE candidate error:", senderId, error);
+            }
+        }
+    }
 }
 
 
@@ -2564,6 +2522,11 @@ function connectWebSocket() {
                         delete peerConnections[
                             participantId
                         ];
+
+                        delete pendingIceCandidates[participantId];
+                        delete makingOffer[participantId];
+                        delete ignoreOffer[participantId];
+                        delete isSettingRemoteAnswerPending[participantId];
 
                     }
 
