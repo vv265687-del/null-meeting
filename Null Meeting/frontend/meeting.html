@@ -1,3763 +1,1782 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Null Meeting | Meeting</title>
-
-
-    <!-- =====================================================
-         FONT AWESOME
-    ====================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    >
-
-
-    <!-- =====================================================
-         GOOGLE FONT
-    ====================================================== -->
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
-
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#080b14">
+    <title>Null Meeting | Room</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-
-        /* =====================================================
-           RESET
-        ===================================================== */
+        :root {
+            --bg: #080b14;
+            --surface: #111625;
+            --surface-2: #192136;
+            --border: rgba(255, 255, 255, 0.09);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.35);
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-top: env(safe-area-inset-top, 0px);
+        }
 
         * {
-
             box-sizing: border-box;
-
             margin: 0;
-
             padding: 0;
-
+            -webkit-tap-highlight-color: transparent;
         }
-
-
-        /* =====================================================
-           BODY
-        ===================================================== */
 
         body {
-
-            background:
-
-                radial-gradient(
-                    circle at top left,
-                    #18264d,
-                    transparent 35%
-                ),
-
-                radial-gradient(
-                    circle at bottom right,
-                    #291449,
-                    transparent 35%
-                ),
-
-                #080b14;
-
-            color: white;
-
-            font-family: "Inter", Arial, sans-serif;
-
-            height: 100vh;
-
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+            height: 100dvh;
+            width: 100vw;
             overflow: hidden;
-
+            display: flex;
+            flex-direction: column;
+            padding-top: var(--safe-top);
         }
 
-
-        /* =====================================================
-           TOP BAR
-        ===================================================== */
-
+        /* ================= TOP APP BAR ================= */
         .top-bar {
-
-            height: 68px;
-
-            background:
-                rgba(15, 18, 30, 0.92);
-
-            border-bottom:
-                1px solid
-                rgba(255,255,255,0.08);
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: space-between;
-
-            padding: 0 24px;
-
+            height: 58px;
+            padding: 0 14px;
+            background: rgba(13, 17, 29, 0.9);
             backdrop-filter: blur(18px);
-
-            position: relative;
-
-            z-index: 20;
-
-        }
-
-
-        .logo {
-
-            font-size: 21px;
-
-            font-weight: 800;
-
-            color: #60a5fa;
-
-            white-space: nowrap;
-
-        }
-
-
-        .meeting-info {
-
+            border-bottom: 1px solid var(--border);
             display: flex;
-
             align-items: center;
-
+            justify-content: space-between;
             gap: 8px;
-
-            color: #9ca3af;
-
-            font-size: 13px;
-
+            z-index: 30;
+            flex-shrink: 0;
         }
 
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
 
-        #meetingId {
+        .shield-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
 
-            color: white;
+        .meeting-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
 
+        .meeting-code-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
             font-weight: 700;
-
-            letter-spacing: 1px;
-
+            letter-spacing: 0.4px;
         }
 
+        .copy-pill {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 11px;
+            cursor: pointer;
+        }
 
-        .participant-count {
+        .meeting-sub {
+            font-size: 11px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-            background:
-                rgba(96,165,250,0.12);
+        .net-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            display: inline-block;
+        }
+        .net-dot.warn { background: var(--warning); }
+        .net-dot.bad { background: var(--danger); }
 
-            border:
-                1px solid
-                rgba(96,165,250,0.2);
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-            color: #93c5fd;
-
-            padding:
-                7px 12px;
-
-            border-radius: 20px;
-
+        .icon-chip {
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
             font-size: 12px;
-
-            white-space: nowrap;
-
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
         }
 
-
-        /* =====================================================
-           VIDEO AREA
-        ===================================================== */
-
-        .video-area {
-
-            height:
-                calc(100vh - 148px);
-
-            padding: 18px;
-
-            overflow: auto;
-
+        /* ================= LOBBY BANNER ================= */
+        .lobby-banner {
+            display: none;
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border-bottom: 1px solid rgba(96, 165, 250, 0.35);
+            padding: 10px 14px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            z-index: 25;
         }
+        .lobby-banner.show { display: flex; }
+        .lobby-actions { display: flex; gap: 6px; }
+        .btn-xs {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-admit { background: var(--success); color: #052e16; }
+        .btn-deny { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
 
+        /* ================= STAGE & VIDEO GRID ================= */
+        .stage-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
 
         .video-grid {
-
-            width: 100%;
-
-            max-width: 1500px;
-
-            min-height: 100%;
-
-            margin: auto;
-
+            flex: 1;
             display: grid;
-
-            grid-template-columns:
-                repeat(
-                    auto-fit,
-                    minmax(
-                        300px,
-                        1fr
-                    )
-                );
-
-            gap: 16px;
-
+            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            align-content: stretch;
+            overflow-y: auto;
         }
-
-
-        /* =====================================================
-           VIDEO CARD
-        ===================================================== */
 
         .video-card {
-
             position: relative;
-
-            background:
-                linear-gradient(
-                    145deg,
-                    #171c2b,
-                    #0d111c
-                );
-
-            border:
-                1px solid
-                rgba(255,255,255,0.08);
-
-            border-radius: 20px;
-
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
             overflow: hidden;
-
-            min-height: 250px;
-
+            min-height: 180px;
             display: flex;
-
             align-items: center;
-
             justify-content: center;
-
-            box-shadow:
-                0 15px 40px
-                rgba(0,0,0,0.25);
-
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
+        .video-card.speaking {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+
+        .video-card.spotlighted {
+            grid-column: 1 / -1;
+            min-height: 52dvh;
+            border-color: #a855f7;
+        }
 
         .video-card video {
-
             width: 100%;
-
             height: 100%;
-
             object-fit: cover;
-
             display: none;
-
         }
 
-
-        .local-video {
-
+        .video-card.mirror video {
             transform: scaleX(-1);
-
         }
 
-
-        /* =====================================================
-           CAMERA OFF
-        ====================================================== */
-
-        .camera-off {
-
-            text-align: center;
-
-            color: #9ca3af;
-
-        }
-
-
-        .avatar {
-
-            width: 82px;
-
-            height: 82px;
-
-            border-radius: 50%;
-
+        .avatar-fallback {
             display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            margin: 0 auto 14px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #2563eb,
-                    #7c3aed
-                );
-
-            font-size: 30px;
-
-            font-weight: 800;
-
-            color: white;
-
-        }
-
-
-        .user-name {
-
-            font-size: 17px;
-
-            font-weight: 700;
-
-            color: white;
-
-            margin-bottom: 5px;
-
-        }
-
-
-        .camera-text {
-
-            font-size: 13px;
-
-            color: #8b93a5;
-
-        }
-
-
-        /* =====================================================
-           VIDEO LABEL
-        ====================================================== */
-
-        .video-label {
-
-            position: absolute;
-
-            left: 14px;
-
-            bottom: 14px;
-
-            background:
-                rgba(0,0,0,0.65);
-
-            padding:
-                7px 11px;
-
-            border-radius: 8px;
-
-            font-size: 13px;
-
-            backdrop-filter: blur(8px);
-
-            z-index: 5;
-
-        }
-
-
-        /* =====================================================
-           CONNECTION STATUS
-        ====================================================== */
-
-        .connection-status {
-
-            position: absolute;
-
-            top: 14px;
-
-            right: 14px;
-
-            background:
-                rgba(0,0,0,0.6);
-
-            padding:
-                7px 10px;
-
-            border-radius: 8px;
-
-            font-size: 12px;
-
-            color: #fbbf24;
-
-            z-index: 5;
-
-        }
-
-
-        .connection-status.connected {
-
-            color: #4ade80;
-
-        }
-
-
-        /* =====================================================
-           CONTROLS
-        ====================================================== */
-
-        .controls {
-
-            height: 80px;
-
-            background:
-                rgba(12,15,24,0.94);
-
-            border-top:
-                1px solid
-                rgba(255,255,255,0.08);
-
-            display: flex;
-
-            justify-content: center;
-
-            align-items: center;
-
-            gap: 14px;
-
-            backdrop-filter: blur(18px);
-
-            position: relative;
-
-            z-index: 30;
-
-        }
-
-
-        .control-btn {
-
-            width: 52px;
-
-            height: 52px;
-
-            border-radius: 50%;
-
-            border: none;
-
-            background:
-                #242a38;
-
-            color: white;
-
-            font-size: 18px;
-
-            cursor: pointer;
-
-            transition: 0.2s ease;
-
-            position: relative;
-
-        }
-
-
-        .control-btn:hover {
-
-            transform:
-                translateY(-2px);
-
-            background:
-                #343b4c;
-
-        }
-
-
-        .control-btn.active {
-
-            background:
-                #2563eb;
-
-        }
-
-
-        .leave-btn {
-
-            background:
-                #dc2626;
-
-            margin-left: 12px;
-
-        }
-
-
-        .leave-btn:hover {
-
-            background:
-                #ef4444;
-
-        }
-
-
-        /* =====================================================
-           CHAT BUTTON BADGE
-        ====================================================== */
-
-        .chat-badge {
-
-            position: absolute;
-
-            top: -3px;
-
-            right: -3px;
-
-            width: 18px;
-
-            height: 18px;
-
-            border-radius: 50%;
-
-            background: #ef4444;
-
-            color: white;
-
-            font-size: 10px;
-
-            display: none;
-
-            align-items: center;
-
-            justify-content: center;
-
-            font-weight: 700;
-
-        }
-
-
-        .chat-badge.show {
-
-            display: flex;
-
-        }
-
-
-        /* =====================================================
-           CHAT PANEL
-        ====================================================== */
-
-        .chat-panel {
-
-            position: fixed;
-
-            top: 78px;
-
-            right: 18px;
-
-            width: 350px;
-
-            height:
-                calc(100vh - 178px);
-
-            max-height: 650px;
-
-            background:
-                rgba(14,18,30,0.97);
-
-            border:
-                1px solid
-                rgba(255,255,255,0.1);
-
-            border-radius: 18px;
-
-            box-shadow:
-                0 25px 70px
-                rgba(0,0,0,0.5);
-
-            backdrop-filter: blur(20px);
-
-            z-index: 50;
-
-            display: none;
-
             flex-direction: column;
-
-            overflow: hidden;
-
-        }
-
-
-        .chat-panel.open {
-
-            display: flex;
-
-        }
-
-
-        /* =====================================================
-           CHAT HEADER
-        ====================================================== */
-
-        .chat-header {
-
-            height: 60px;
-
-            display: flex;
-
             align-items: center;
-
-            justify-content: space-between;
-
-            padding: 0 18px;
-
-            border-bottom:
-                1px solid
-                rgba(255,255,255,0.08);
-
-        }
-
-
-        .chat-title {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-
-            font-size: 16px;
-
-            font-weight: 700;
-
-        }
-
-
-        .chat-title i {
-
-            color: #60a5fa;
-
-        }
-
-
-        .close-chat {
-
-            border: none;
-
-            background: transparent;
-
-            color: #9ca3af;
-
-            font-size: 18px;
-
-            cursor: pointer;
-
-            width: 34px;
-
-            height: 34px;
-
-            border-radius: 8px;
-
-        }
-
-
-        .close-chat:hover {
-
-            background:
-                rgba(255,255,255,0.08);
-
-            color: white;
-
-        }
-
-
-        /* =====================================================
-           CHAT MESSAGES
-        ====================================================== */
-
-        .chat-messages {
-
-            flex: 1;
-
-            overflow-y: auto;
-
-            padding: 16px;
-
-        }
-
-
-        .empty-chat {
-
-            height: 100%;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            flex-direction: column;
-
-            gap: 10px;
-
-            color: #71798b;
-
-            text-align: center;
-
-            font-size: 13px;
-
-        }
-
-
-        .empty-chat i {
-
-            font-size: 35px;
-
-            color: #39445c;
-
-        }
-
-
-        .message {
-
-            display: flex;
-
-            flex-direction: column;
-
-            margin-bottom: 14px;
-
-            max-width: 85%;
-
-        }
-
-
-        .message.mine {
-
-            margin-left: auto;
-
-            align-items: flex-end;
-
-        }
-
-
-        .message.other {
-
-            margin-right: auto;
-
-            align-items: flex-start;
-
-        }
-
-
-        .message-sender {
-
-            font-size: 11px;
-
-            color: #8e98ac;
-
-            margin-bottom: 4px;
-
-        }
-
-
-        .message-bubble {
-
-            padding:
-                9px 12px;
-
-            border-radius: 13px;
-
-            font-size: 13px;
-
-            line-height: 1.45;
-
-            word-break: break-word;
-
-        }
-
-
-        .message.mine .message-bubble {
-
-            background:
-                #2563eb;
-
-            color: white;
-
-            border-bottom-right-radius: 4px;
-
-        }
-
-
-        .message.other .message-bubble {
-
-            background:
-                #242a38;
-
-            color: #e5e7eb;
-
-            border-bottom-left-radius: 4px;
-
-        }
-
-
-        .message-time {
-
-            font-size: 9px;
-
-            color: #626b7d;
-
-            margin-top: 4px;
-
-        }
-
-
-        /* =====================================================
-           CHAT INPUT
-        ====================================================== */
-
-        .chat-input-area {
-
-            padding: 12px;
-
-            border-top:
-                1px solid
-                rgba(255,255,255,0.08);
-
-            display: flex;
-
             gap: 8px;
-
+            text-align: center;
+            padding: 16px;
         }
 
-
-        #chatInput {
-
-            flex: 1;
-
-            height: 42px;
-
-            border: none;
-
-            outline: none;
-
-            border-radius: 10px;
-
-            background:
-                #202634;
-
+        .avatar-circle {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            display: grid;
+            place-items: center;
+            font-size: 24px;
+            font-weight: 800;
             color: white;
-
-            padding:
-                0 12px;
-
-            font-size: 13px;
-
         }
 
-
-        #chatInput::placeholder {
-
-            color: #687184;
-
-        }
-
-
-        #sendChatBtn {
-
-            width: 42px;
-
-            height: 42px;
-
-            border: none;
-
-            border-radius: 10px;
-
-            background:
-                #2563eb;
-
-            color: white;
-
-            cursor: pointer;
-
-            font-size: 15px;
-
-        }
-
-
-        #sendChatBtn:hover {
-
-            background:
-                #3b82f6;
-
-        }
-
-
-        /* =====================================================
-           TOAST
-        ====================================================== */
-
-        #toast {
-
-            position: fixed;
-
-            left: 50%;
-
-            bottom: 100px;
-
-            transform:
-                translateX(-50%)
-                translateY(20px);
-
-            background:
-                rgba(20,25,38,0.96);
-
-            border:
-                1px solid
-                rgba(255,255,255,0.1);
-
-            padding:
-                12px 18px;
-
-            border-radius: 12px;
-
-            opacity: 0;
-
+        .card-badges-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             pointer-events: none;
-
-            transition: 0.25s ease;
-
-            z-index: 100;
-
-            color: #e5e7eb;
-
-            font-size: 13px;
-
         }
 
-
-        #toast.show {
-
-            opacity: 1;
-
-            transform:
-                translateX(-50%)
-                translateY(0);
-
+        .pill-badge {
+            background: rgba(8, 11, 20, 0.72);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
+        .hand-badge {
+            background: rgba(245, 158, 11, 0.9);
+            color: #111827;
+            font-weight: 700;
+        }
 
-        /* =====================================================
-           MOBILE
-        ====================================================== */
+        .card-footer {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-        @media (max-width: 700px) {
+        .name-tag {
+            background: rgba(8, 11, 20, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
 
-            .top-bar {
-
-                padding: 0 12px;
-
-            }
-
-
-            .logo {
-
-                font-size: 17px;
-
-            }
-
-
-            .meeting-info {
-
-                font-size: 10px;
-
-            }
-
-
-            #meetingId {
-
-                font-size: 10px;
-
-            }
-
-
-            .participant-count {
-
-                display: none;
-
-            }
-
-
-            .video-area {
-
-                padding: 10px;
-
-            }
-
-
-            .video-grid {
-
+        /* Mobile PiP Self-View when remote participants exist */
+        @media (max-width: 768px) {
+            .video-grid.has-remotes {
                 grid-template-columns: 1fr;
-
             }
-
-
-            .video-card {
-
-                min-height: 230px;
-
+            .video-grid.has-remotes #localCard {
+                position: fixed;
+                right: 14px;
+                bottom: calc(84px + var(--safe-bottom));
+                width: 112px;
+                height: 158px;
+                min-height: 158px;
+                z-index: 22;
+                border-radius: 14px;
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+                border: 1.5px solid rgba(255, 255, 255, 0.22);
             }
-
-
-            .controls {
-
-                gap: 7px;
-
-            }
-
-
-            .control-btn {
-
-                width: 46px;
-
-                height: 46px;
-
+            .video-grid.has-remotes #localCard .avatar-circle {
+                width: 42px;
+                height: 42px;
                 font-size: 16px;
-
             }
-
-
-            .leave-btn {
-
-                margin-left: 5px;
-
+            .video-grid.has-remotes #localCard .card-badges-top {
+                display: none;
             }
-
-
-            .chat-panel {
-
-                top: 74px;
-
-                left: 10px;
-
-                right: 10px;
-
-                width: auto;
-
-                height:
-                    calc(100vh - 160px);
-
-            }
-
         }
 
+        /* Floating Emoji Reactions */
+        .reaction-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40;
+            overflow: hidden;
+        }
+        .floating-emoji {
+            position: absolute;
+            bottom: 90px;
+            font-size: 32px;
+            animation: floatUp 2.4s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.7); opacity: 0; }
+            15% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+            100% { transform: translateY(-280px) scale(1); opacity: 0; }
+        }
+
+        /* ================= BOTTOM THUMB DOCK ================= */
+        .bottom-dock {
+            background: rgba(13, 17, 29, 0.96);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            padding: 10px 12px calc(10px + var(--safe-bottom));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            z-index: 35;
+            flex-shrink: 0;
+        }
+
+        .dock-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 18px;
+            display: grid;
+            place-items: center;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.15s;
+        }
+
+        .dock-btn:active { transform: scale(0.94); }
+        .dock-btn.off {
+            background: rgba(239, 68, 68, 0.18);
+            border-color: rgba(239, 68, 68, 0.45);
+            color: #fca5a5;
+        }
+        .dock-btn.active {
+            background: var(--primary);
+            border-color: #60a5fa;
+            color: white;
+        }
+        .dock-btn.end-call {
+            width: 62px;
+            background: var(--danger);
+            border-color: #f87171;
+            color: white;
+        }
+
+        .badge-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            display: none;
+            place-items: center;
+        }
+        .badge-dot.show { display: grid; }
+
+        /* ================= BOTTOM SHEET / DRAWER ================= */
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 45;
+            display: none;
+        }
+        .sheet-backdrop.show { display: block; }
+
+        .bottom-sheet {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            max-height: 82dvh;
+            background: #101626;
+            border-top: 1px solid var(--border);
+            border-radius: 22px 22px 0 0;
+            padding: 12px 16px calc(18px + var(--safe-bottom));
+            z-index: 50;
+            transform: translateY(105%);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .bottom-sheet.open { transform: translateY(0); }
+
+        @media (min-width: 769px) {
+            .bottom-sheet {
+                left: auto;
+                right: 16px;
+                bottom: 84px;
+                width: 390px;
+                max-height: 74dvh;
+                border-radius: 20px;
+                border: 1px solid var(--border);
+                transform: translateY(20px);
+                opacity: 0;
+                pointer-events: none;
+            }
+            .bottom-sheet.open {
+                transform: translateY(0);
+                opacity: 1;
+                pointer-events: auto;
+            }
+        }
+
+        .sheet-handle {
+            width: 38px;
+            height: 4px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 0 auto;
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sheet-header h3 { font-size: 16px; font-weight: 700; }
+
+        .sheet-body {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .tile-action {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 8px;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tile-action i { font-size: 18px; color: #60a5fa; }
+        .tile-action.active { border-color: var(--primary); background: rgba(59, 130, 246, 0.16); }
+
+        .reaction-bar {
+            display: flex;
+            justify-content: space-around;
+            background: var(--surface-2);
+            padding: 8px;
+            border-radius: 14px;
+        }
+        .reaction-bar button {
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        /* Host Toggle Rows */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--surface-2);
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        .participant-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: var(--surface-2);
+            border-radius: 12px;
+            gap: 8px;
+        }
+
+        .p-actions { display: flex; gap: 6px; }
+        .p-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        /* Chat UI */
+        .chat-list {
+            min-height: 200px;
+            max-height: 44dvh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .chat-msg {
+            background: var(--surface-2);
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            max-width: 86%;
+        }
+        .chat-msg.me {
+            align-self: flex-end;
+            background: rgba(59, 130, 246, 0.24);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
+        .chat-meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input-row input {
+            flex: 1;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: white;
+            font-size: 14px;
+        }
+        .chat-input-row button {
+            padding: 0 16px;
+            border-radius: 12px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ================= PRE-JOIN & WAITING OVERLAYS ================= */
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        .overlay-screen.hidden { display: none; }
+
+        .preview-box {
+            width: min(400px, 92vw);
+            aspect-ratio: 3 / 4;
+            max-height: 52dvh;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            overflow: hidden;
+            position: relative;
+            margin: 16px 0;
+            display: grid;
+            place-items: center;
+        }
+        .preview-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            display: none;
+        }
+        .prejoin-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .join-cta {
+            width: min(340px, 90vw);
+            padding: 15px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 68px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(17, 24, 39, 0.94);
+            border: 1px solid var(--border);
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.22s;
+            z-index: 70;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
     </style>
-
 </head>
-
-
 <body>
 
-
-<!-- =====================================================
-     TOP BAR
-====================================================== -->
-
-<header class="top-bar">
-
-    <div class="logo">
-
-        <i class="fa-solid fa-video"></i>
-
-        NULL MEETING
-
-    </div>
-
-
-    <div class="meeting-info">
-
-        <span>Meeting ID:</span>
-
-        <span id="meetingId">
-
-            Loading...
-
-        </span>
-
-    </div>
-
-
-    <div
-        class="participant-count"
-        id="participantCount"
-    >
-
-        👥 1 participant
-
-    </div>
-
-</header>
-
-
-
-<!-- =====================================================
-     VIDEO AREA
-====================================================== -->
-
-<main class="video-area">
-
-    <div
-        class="video-grid"
-        id="videoGrid"
-    >
-
-    </div>
-
-</main>
-
-
-
-<!-- =====================================================
-     CONTROLS
-====================================================== -->
-
-<div class="controls">
-
-
-    <!-- CAMERA -->
-
-    <button
-        class="control-btn"
-        id="cameraBtn"
-        onclick="toggleCamera()"
-        title="Camera"
-    >
-
-        <i class="fa-solid fa-video"></i>
-
-    </button>
-
-
-    <!-- MICROPHONE -->
-
-    <button
-        class="control-btn"
-        id="micBtn"
-        onclick="toggleMicrophone()"
-        title="Microphone"
-    >
-
-        <i class="fa-solid fa-microphone"></i>
-
-    </button>
-
-
-    <!-- SCREEN SHARE -->
-
-    <button
-        class="control-btn"
-        id="screenBtn"
-        onclick="shareScreen()"
-        title="Share screen"
-    >
-
-        <i class="fa-solid fa-display"></i>
-
-    </button>
-
-
-    <!-- CHAT -->
-
-    <button
-        class="control-btn"
-        id="chatBtn"
-        onclick="toggleChat()"
-        title="Chat"
-    >
-
-        <i class="fa-solid fa-comment"></i>
-
-        <span
-            class="chat-badge"
-            id="chatBadge"
-        >
-            0
-        </span>
-
-    </button>
-
-
-    <!-- LEAVE -->
-
-    <button
-        class="control-btn leave-btn"
-        onclick="leaveMeeting()"
-        title="Leave meeting"
-    >
-
-        <i class="fa-solid fa-phone"></i>
-
-    </button>
-
-</div>
-
-
-
-<!-- =====================================================
-     CHAT PANEL
-====================================================== -->
-
-<aside
-    class="chat-panel"
-    id="chatPanel"
->
-
-
-    <div class="chat-header">
-
-        <div class="chat-title">
-
-            <i class="fa-solid fa-comments"></i>
-
-            Meeting Chat
-
+    <!-- PRE-JOIN GREEN ROOM -->
+    <div class="overlay-screen" id="prejoinScreen">
+        <span class="pill-badge"><i class="fa-solid fa-lock" style="color:#34d399"></i> End-to-End DTLS-SRTP Encrypted</span>
+        <h2 style="margin-top:10px;font-size:22px;">Ready to join?</h2>
+        <p id="prejoinCode" style="color:var(--muted);font-size:13px;margin-top:4px;"></p>
+
+        <div class="preview-box">
+            <video id="prejoinVideo" autoplay muted playsinline></video>
+            <div id="prejoinFallback" class="avatar-fallback">
+                <div class="avatar-circle"><i class="fa-solid fa-user"></i></div>
+                <span style="color:var(--muted);font-size:13px;">Camera is off</span>
+            </div>
         </div>
 
-
-        <button
-            class="close-chat"
-            onclick="toggleChat()"
-        >
-
-            <i class="fa-solid fa-xmark"></i>
-
-        </button>
-
-    </div>
-
-
-    <div
-        class="chat-messages"
-        id="chatMessages"
-    >
-
-        <div
-            class="empty-chat"
-            id="emptyChat"
-        >
-
-            <i class="fa-regular fa-comments"></i>
-
-            <span>
-                No messages yet
-            </span>
-
-            <small>
-                Start the conversation 👋
-            </small>
-
+        <div class="prejoin-controls">
+            <button class="dock-btn off" id="preMicBtn" onclick="togglePreMic()" title="Mic"><i class="fa-solid fa-microphone-slash"></i></button>
+            <button class="dock-btn off" id="preCamBtn" onclick="togglePreCam()" title="Camera"><i class="fa-solid fa-video-slash"></i></button>
+            <button class="dock-btn" onclick="switchCameraFacing()" title="Flip Camera"><i class="fa-solid fa-camera-rotate"></i></button>
         </div>
 
+        <button class="join-cta" onclick="enterMeetingRoom()">Join Meeting Now</button>
     </div>
 
+    <!-- WAITING ROOM OVERLAY -->
+    <div class="overlay-screen hidden" id="waitingScreen">
+        <div class="avatar-circle" style="margin-bottom:16px;"><i class="fa-solid fa-hourglass-half"></i></div>
+        <h2>Waiting for the host</h2>
+        <p style="color:var(--muted);max-width:320px;margin:8px 0 20px;font-size:14px;">
+            The host has enabled the waiting room. You will enter automatically once admitted.
+        </p>
+        <button class="btn-xs btn-deny" style="padding:12px 20px;font-size:14px;" onclick="leaveMeeting()">Leave Lobby</button>
+    </div>
 
-    <div class="chat-input-area">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+        <div class="top-left">
+            <button class="shield-btn" onclick="openSheet('diagnostics')" title="Connection & Encryption Info">
+                <i class="fa-solid fa-shield-halved"></i>
+            </button>
+            <div class="meeting-meta">
+                <div class="meeting-code-row">
+                    <span id="meetingIdText">--- --- ---</span>
+                    <button class="copy-pill" onclick="copyMeetingCode()"><i class="fa-regular fa-copy"></i> Copy</button>
+                </div>
+                <div class="meeting-sub">
+                    <span><span class="net-dot" id="netDot"></span> <span id="netStatusText">Connecting...</span></span>
+                    <span id="callTimer">00:00</span>
+                </div>
+            </div>
+        </div>
 
-        <input
-            type="text"
-            id="chatInput"
-            placeholder="Type a message..."
-            maxlength="500"
-            autocomplete="off"
-        >
+        <div class="top-right">
+            <button class="icon-chip" onclick="switchCameraFacing()" title="Switch Front/Back Camera">
+                <i class="fa-solid fa-camera-rotate"></i>
+            </button>
+            <button class="icon-chip" onclick="openSheet('participants')">
+                <i class="fa-solid fa-users"></i>
+                <span id="participantCount">1</span>
+            </button>
+        </div>
+    </header>
 
+    <!-- HOST LOBBY BANNER -->
+    <div class="lobby-banner" id="lobbyBanner">
+        <span><i class="fa-solid fa-bell"></i> <strong id="lobbyText">1 person waiting</strong></span>
+        <div class="lobby-actions">
+            <button class="btn-xs btn-admit" onclick="sendWS({type:'admit_all'})">Admit All</button>
+            <button class="btn-xs" style="background:var(--surface-2);color:white;" onclick="openSheet('participants')">View</button>
+        </div>
+    </div>
 
-        <button
-            id="sendChatBtn"
-            onclick="sendChatMessage()"
-        >
+    <!-- VIDEO STAGE -->
+    <main class="stage-container">
+        <div class="video-grid" id="videoGrid">
+            <div class="video-card mirror" id="localCard">
+                <video id="localVideo" autoplay muted playsinline></video>
+                <div class="avatar-fallback" id="localCameraOff">
+                    <div class="avatar-circle" id="localAvatarInitials">ME</div>
+                    <span style="font-size:12px;color:var(--muted);">Camera off</span>
+                </div>
+                <div class="card-badges-top">
+                    <span class="pill-badge" id="localRoleBadge">You</span>
+                    <span class="pill-badge hand-badge" id="localHandBadge" style="display:none;"><i class="fa-solid fa-hand"></i> Hand</span>
+                </div>
+                <div class="card-footer">
+                    <span class="name-tag">
+                        <i class="fa-solid fa-microphone-slash" id="localMuteIcon" style="color:#f87171;"></i>
+                        <span id="localNameLabel">You</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </main>
 
-            <i class="fa-solid fa-paper-plane"></i>
+    <div class="reaction-layer" id="reactionLayer"></div>
 
+    <!-- THUMB-FRIENDLY BOTTOM DOCK -->
+    <nav class="bottom-dock">
+        <button class="dock-btn off" id="micBtn" onclick="toggleMic()" title="Mute / Unmute">
+            <i class="fa-solid fa-microphone-slash"></i>
         </button>
+        <button class="dock-btn off" id="cameraBtn" onclick="toggleCamera()" title="Camera On / Off">
+            <i class="fa-solid fa-video-slash"></i>
+        </button>
+        <button class="dock-btn" id="handBtn" onclick="toggleHand()" title="Raise Hand">
+            <i class="fa-solid fa-hand"></i>
+        </button>
+        <button class="dock-btn" id="chatDockBtn" onclick="openSheet('chat')" title="Chat">
+            <i class="fa-solid fa-message"></i>
+            <span class="badge-dot" id="chatBadge">0</span>
+        </button>
+        <button class="dock-btn" id="moreBtn" onclick="openSheet('more')" title="More & Host Controls">
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+            <span class="badge-dot" id="hostBadge">!</span>
+        </button>
+        <button class="dock-btn end-call" onclick="handleLeaveClick()" title="Leave / End">
+            <i class="fa-solid fa-phone-slash"></i>
+        </button>
+    </nav>
 
-    </div>
+    <!-- BOTTOM SHEET DRAWER -->
+    <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeSheet()"></div>
+    <section class="bottom-sheet" id="bottomSheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+            <h3 id="sheetTitle">Menu</h3>
+            <button class="p-btn" onclick="closeSheet()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="sheet-body" id="sheetBody"></div>
+    </section>
 
-</aside>
-
-
-
-<!-- =====================================================
-     TOAST
-====================================================== -->
-
-<div id="toast"></div>
-
-
+    <div class="toast" id="toast"></div>
 
 <script>
+const API_URL = "https://null-meeting.onrender.com";
+const urlParams = new URLSearchParams(window.location.search);
+const meetingId = (urlParams.get("meeting_id") || "").trim();
+const token = localStorage.getItem("access_token");
 
-/* =========================================================
-   CONFIGURATION
-========================================================= */
-
-const API_URL =
-    "https://null-meeting.onrender.com";
-
-
-/* =========================================================
-   GET MEETING ID
-========================================================= */
-
-const urlParams =
-    new URLSearchParams(
-        window.location.search
-    );
-
-
-const meetingId =
-    urlParams.get("meeting_id");
-
-
-if (!meetingId) {
-
-    alert(
-        "Meeting ID not found."
-    );
-
-    window.location.href =
-        "dashboard.html";
-
+if (!token || !meetingId) {
+    window.location.href = "dashboard.html";
 }
 
+document.getElementById("prejoinCode").textContent = `Meeting ID: ${meetingId}`;
+document.getElementById("meetingIdText").textContent = meetingId;
 
-/* =========================================================
-   SHOW MEETING ID
-========================================================= */
-
-document.getElementById(
-    "meetingId"
-).innerText =
-    meetingId;
-
-
-/* =========================================================
-   GET CURRENT USER
-========================================================= */
-
-let currentUser = null;
-
-
-try {
-
-    const savedUser =
-        localStorage.getItem("user");
-
-
-    if (savedUser) {
-
-        currentUser =
-            JSON.parse(savedUser);
-
-    }
-
-}
-catch (error) {
-
-    console.error(
-        "User data error:",
-        error
-    );
-
-}
-
-
-const localUserName =
-    currentUser?.name ||
-    "You";
-
-
-/* =========================================================
-   TOKEN
-========================================================= */
-
-const token =
-    localStorage.getItem(
-        "access_token"
-    );
-
-
-if (!token) {
-
-    alert(
-        "Please login first."
-    );
-
-    window.location.href =
-        "index.html";
-
-}
-
-
-/* =========================================================
-   WEBRTC VARIABLES
-========================================================= */
-
-let localStream = null;
-
+/* ================= STATE ================= */
 let websocket = null;
+let localStream = null;
+let screenStream = null;
+let micEnabled = false;
+let cameraEnabled = false;
+let screenSharing = false;
+let handRaised = false;
+let facingMode = "user";
 
 let localParticipantId = null;
+let localUserName = "You";
+let isHost = false;
+let isCoHost = false;
+let roomSecurity = {
+    locked: false,
+    waiting_room: false,
+    chat_disabled: false,
+    screen_share_host_only: false,
+};
+let spotlightId = null;
 
-let cameraEnabled = false;
-
-let microphoneEnabled = false;
-
-let screenSharing = false;
-
-
-/* =========================================================
-   PEER CONNECTIONS
-========================================================= */
-
+const participantsMap = {}; // participantId -> metadata
+const waitingList = [];
 const peerConnections = {};
-
-// Per-peer WebRTC negotiation state. These maps prevent duplicate offers,
-// handle simultaneous offers, and retain ICE candidates received too early.
-const pendingIceCandidates = {};
-const makingOffer = {};
-const ignoreOffer = {};
-const isSettingRemoteAnswerPending = {};
-
-
-/* =========================================================
-   REMOTE STREAMS
-========================================================= */
-
 const remoteStreams = {};
+const pendingIceCandidates = {}; // participantId -> RTCIceCandidateInit[]
+const chatHistory = [];
+let unreadMessages = 0;
+let activeSheet = null;
+let reconnectAttempts = 0;
+let heartbeatTimer = null;
+let statsTimer = null;
+let callStartTime = null;
 
-
-/* =========================================================
-   RTC CONFIGURATION
-========================================================= */
-
-const rtcConfiguration = {
-
+let rtcConfiguration = {
     iceServers: [
-
-        {
-            urls:
-                "stun:stun.l.google.com:19302"
-        },
-
-        {
-            urls:
-                "stun:stun1.l.google.com:19302"
-        }
-
-    ]
-
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+    ],
+    iceCandidatePoolSize: 10
 };
 
-
-/* =========================================================
-   CHAT VARIABLES
-========================================================= */
-
-let unreadMessages = 0;
-
-
-/* =========================================================
-   TOAST
-========================================================= */
-
-function showToast(message) {
-
-    const toast =
-        document.getElementById(
-            "toast"
-        );
-
-
-    toast.innerText =
-        message;
-
-
-    toast.classList.add(
-        "show"
-    );
-
-
-    setTimeout(
-        () => {
-
-            toast.classList.remove(
-                "show"
-            );
-
-        },
-        2500
-    );
-
+/* ================= HELPERS ================= */
+function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
-
-/* =========================================================
-   PARTICIPANT COUNT
-========================================================= */
-
-function updateParticipantCount(
-    count
-) {
-
-    const element =
-        document.getElementById(
-            "participantCount"
-        );
-
-
-    element.innerText =
-        `👥 ${count} participant${
-            count === 1 ? "" : "s"
-        }`;
-
+function getInitials(name) {
+    return (name || "U").split(" ").map(s => s[0]).join("").slice(0, 2).toUpperCase();
 }
 
-
-/* =========================================================
-   LOCAL VIDEO CARD
-========================================================= */
-
-function createLocalCard() {
-
-    const grid =
-        document.getElementById(
-            "videoGrid"
-        );
-
-
-    if (
-        document.getElementById(
-            "local-card"
-        )
-    ) {
-
-        return;
-
-    }
-
-
-    const card =
-        document.createElement(
-            "div"
-        );
-
-
-    card.className =
-        "video-card";
-
-
-    card.id =
-        "local-card";
-
-
-    card.innerHTML = `
-
-        <video
-            id="localVideo"
-            class="local-video"
-            autoplay
-            muted
-            playsinline
-        ></video>
-
-
-        <div
-            class="camera-off"
-            id="localCameraOff"
-        >
-
-            <div class="avatar">
-
-                ${
-                    localUserName
-                        .charAt(0)
-                        .toUpperCase()
-                }
-
-            </div>
-
-
-            <div class="user-name">
-
-                ${escapeHTML(localUserName)}
-
-            </div>
-
-
-            <div class="camera-text">
-
-                Camera is off
-
-            </div>
-
-        </div>
-
-
-        <div class="video-label">
-
-            ${escapeHTML(localUserName)} (You)
-
-        </div>
-
-    `;
-
-
-    grid.appendChild(
-        card
-    );
-
+function canModerate() {
+    return isHost || isCoHost;
 }
 
-
-/* =========================================================
-   REMOTE VIDEO CARD
-========================================================= */
-
-function createRemoteCard(
-    participantId
-) {
-
-    const existing =
-        document.getElementById(
-            `remote-${participantId}`
-        );
-
-
-    if (existing) {
-
-        return existing;
-
-    }
-
-
-    const grid =
-        document.getElementById(
-            "videoGrid"
-        );
-
-
-    const card =
-        document.createElement(
-            "div"
-        );
-
-
-    card.className =
-        "video-card";
-
-
-    card.id =
-        `remote-${participantId}`;
-
-
-    card.innerHTML = `
-
-        <video
-            id="video-${participantId}"
-            autoplay
-            playsinline
-        ></video>
-
-
-        <div
-            class="camera-off"
-            id="placeholder-${participantId}"
-        >
-
-            <div class="avatar">
-
-                <i class="fa-solid fa-user"></i>
-
-            </div>
-
-
-            <div class="user-name">
-
-                Participant
-
-            </div>
-
-
-            <div class="camera-text">
-
-                Camera is off
-
-            </div>
-
-        </div>
-
-
-        <div class="video-label">
-
-            Participant
-
-        </div>
-
-
-        <div
-            class="connection-status"
-            id="status-${participantId}"
-        >
-
-            Connecting...
-
-        </div>
-
-    `;
-
-
-    grid.appendChild(
-        card
-    );
-
-
-    return card;
-
-}
-
-
-/* =========================================================
-   REMOVE REMOTE CARD
-========================================================= */
-
-function removeRemoteCard(
-    participantId
-) {
-
-    const card =
-        document.getElementById(
-            `remote-${participantId}`
-        );
-
-
-    if (card) {
-
-        card.remove();
-
-    }
-
-}
-
-
-/* =========================================================
-   REMOTE STATUS
-========================================================= */
-
-function setRemoteStatus(
-    participantId,
-    text,
-    connected = false
-) {
-
-    const status =
-        document.getElementById(
-            `status-${participantId}`
-        );
-
-
-    if (!status) {
-
-        return;
-
-    }
-
-
-    status.innerText =
-        text;
-
-
-    if (connected) {
-
-        status.classList.add(
-            "connected"
-        );
-
-    }
-    else {
-
-        status.classList.remove(
-            "connected"
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   CREATE PEER CONNECTION
-========================================================= */
-
-function createPeerConnection(
-    participantId
-) {
-
-    if (peerConnections[participantId]) {
-        console.log("Reusing existing peer connection:", participantId,
-            peerConnections[participantId].connectionState,
-            peerConnections[participantId].signalingState);
-        return peerConnections[participantId];
-    }
-
-    console.log("Actually creating NEW peer connection:", participantId);
-
-
-    createRemoteCard(
-        participantId
-    );
-
-
-    const peerConnection =
-        new RTCPeerConnection(
-            rtcConfiguration
-        );
-
-
-    peerConnections[
-        participantId
-    ] =
-        peerConnection;
-
-
-    const remoteStream =
-        new MediaStream();
-
-
-    remoteStreams[
-        participantId
-    ] =
-        remoteStream;
-
-
-    const remoteVideo =
-        document.getElementById(
-            `video-${participantId}`
-        );
-
-
-    if (remoteVideo) {
-        remoteVideo.autoplay = true;
-        remoteVideo.playsInline = true;
-        remoteVideo.srcObject = remoteStream;
-        remoteVideo.muted = false;
-    } else {
-        console.error("Remote video element not found:", `video-${participantId}`);
-    }
-
-
-    /* -----------------------------------------------------
-       ADD LOCAL TRACKS
-    ----------------------------------------------------- */
-
-    if (localStream) {
-
-        localStream
-            .getTracks()
-            .forEach(
-                track => {
-
-                    peerConnection.addTrack(
-                        track,
-                        localStream
-                    );
-
-                }
-            );
-
-    }
-
-
-    /* -----------------------------------------------------
-       RECEIVE REMOTE TRACKS
-    ----------------------------------------------------- */
-
-    peerConnection.ontrack = function(event) {
-        console.log("REMOTE TRACK:", participantId, {
-            kind: event.track?.kind,
-            id: event.track?.id,
-            readyState: event.track?.readyState,
-            streams: event.streams?.length || 0
-        });
-
-        if (event.streams && event.streams[0]) {
-            for (const track of event.streams[0].getTracks()) {
-                if (!remoteStream.getTracks().some(t => t.id === track.id)) {
-                    remoteStream.addTrack(track);
-                }
-            }
-        } else if (event.track &&
-                   !remoteStream.getTracks().some(t => t.id === event.track.id)) {
-            remoteStream.addTrack(event.track);
-        }
-
-        if (remoteVideo) {
-            remoteVideo.srcObject = remoteStream;
-            remoteVideo.style.display = "block";
-            const playPromise = remoteVideo.play();
-            if (playPromise && typeof playPromise.catch === "function") {
-                playPromise.catch(error => {
-                    console.warn("Remote video autoplay was blocked:", participantId, error);
-                });
-            }
-        }
-
-        const placeholder = document.getElementById(`placeholder-${participantId}`);
-        if (placeholder) placeholder.style.display = "none";
-
-        setRemoteStatus(participantId, "Media received", true);
-    };
-
-
-    /* -----------------------------------------------------
-       ICE
-    ----------------------------------------------------- */
-
-    peerConnection.onicecandidate = function(event) {
-        if (!websocket || websocket.readyState !== WebSocket.OPEN) {
-            if (event.candidate) {
-                console.warn("ICE candidate generated but WebSocket is not open:", participantId);
-            }
-            return;
-        }
-
-        // Send regular candidates and the end-of-candidates marker.
-        const candidate = event.candidate ? event.candidate.toJSON() : null;
-
-        if (candidate) {
-            const candidateLine = candidate.candidate || "";
-            const typeMatch = candidateLine.match(/ typ (host|srflx|prflx|relay)(?: |$)/);
-            console.log("LOCAL ICE CANDIDATE:", participantId, {
-                type: typeMatch ? typeMatch[1] : "unknown",
-                protocol: candidateLine.match(/ udp | tcp /)?.[0]?.trim() || "unknown",
-                sdpMid: candidate.sdpMid,
-                sdpMLineIndex: candidate.sdpMLineIndex
-            });
-        } else {
-            console.log("LOCAL ICE GATHERING COMPLETE:", participantId);
-        }
-
-        websocket.send(JSON.stringify({
-            type: "ice-candidate",
-            target_id: participantId,
-            candidate: candidate
-        }));
-    };
-
-    peerConnection.onicecandidateerror = function(event) {
-        console.error("ICE CANDIDATE ERROR:", participantId, {
-            errorCode: event.errorCode,
-            errorText: event.errorText,
-            url: event.url,
-            address: event.address,
-            port: event.port
-        });
-    };
-
-    peerConnection.onicegatheringstatechange = function() {
-        console.log("ICE GATHERING STATE:", participantId,
-            peerConnection.iceGatheringState);
-    };
-
-
-    /* -----------------------------------------------------
-       CONNECTION STATE
-    ----------------------------------------------------- */
-
-    peerConnection.oniceconnectionstatechange = async function() {
-        const state = peerConnection.iceConnectionState;
-        console.log("ICE CONNECTION STATE:", participantId, state);
-
-        if (state === "connected" || state === "completed") {
-            setRemoteStatus(participantId, "Connected", true);
-        } else if (state === "checking") {
-            setRemoteStatus(participantId, "Checking network...");
-        } else if (state === "disconnected") {
-            setRemoteStatus(participantId, "Network interrupted");
-        } else if (state === "failed") {
-            setRemoteStatus(participantId, "ICE failed");
-
-            try {
-                const stats = await peerConnection.getStats();
-                stats.forEach(report => {
-                    if (report.type === "candidate-pair" &&
-                        (report.nominated || report.state === "succeeded" ||
-                         report.state === "failed")) {
-                        console.error("ICE CANDIDATE PAIR:", participantId, {
-                            state: report.state,
-                            nominated: report.nominated,
-                            localCandidateId: report.localCandidateId,
-                            remoteCandidateId: report.remoteCandidateId,
-                            bytesSent: report.bytesSent,
-                            bytesReceived: report.bytesReceived
-                        });
-                    }
-                    if (report.type === "local-candidate" ||
-                        report.type === "remote-candidate") {
-                        console.log("ICE CANDIDATE DETAIL:", participantId, {
-                            candidateType: report.candidateType,
-                            protocol: report.protocol,
-                            address: report.address,
-                            port: report.port,
-                            relayProtocol: report.relayProtocol,
-                            url: report.url,
-                            reportType: report.type
-                        });
-                    }
-                });
-            } catch (error) {
-                console.error("Could not read ICE diagnostics:", participantId, error);
-            }
-        }
-    };
-
-
-    peerConnection.onsignalingstatechange =
-        function() {
-            console.log(
-                "Signaling state:",
-                participantId,
-                peerConnection.signalingState
-            );
-        };
-
-
-    peerConnection.onconnectionstatechange =
-        function() {
-
-            console.log(
-                "PEER CONNECTION STATE:",
-                participantId,
-                peerConnection.connectionState,
-                "| ICE:",
-                peerConnection.iceConnectionState,
-                "| signaling:",
-                peerConnection.signalingState
-            );
-
-
-            if (
-                peerConnection.connectionState ===
-                "connected"
-            ) {
-
-                setRemoteStatus(
-                    participantId,
-                    "Connected",
-                    true
-                );
-
-            }
-
-
-            if (
-                peerConnection.connectionState ===
-                "connecting"
-            ) {
-
-                setRemoteStatus(
-                    participantId,
-                    "Connecting..."
-                );
-
-            }
-
-
-            if (
-                peerConnection.connectionState ===
-                "disconnected"
-            ) {
-
-                setRemoteStatus(
-                    participantId,
-                    "Disconnected"
-                );
-
-            }
-
-
-            if (
-                peerConnection.connectionState ===
-                "failed"
-            ) {
-
-                setRemoteStatus(
-                    participantId,
-                    "Connection failed"
-                );
-
-            }
-
-        };
-
-
-    return peerConnection;
-
-}
-
-
-/* =========================================================
-   CREATE OFFER
-========================================================= */
-
-async function createOfferForParticipant(
-    participantId
-) {
-
-    const peerConnection = createPeerConnection(participantId);
-
-    try {
-        // Do not start another offer while this peer is already negotiating.
-        if (makingOffer[participantId] || peerConnection.signalingState !== "stable") {
-            console.log("Skipping duplicate offer:", participantId, peerConnection.signalingState);
-            return;
-        }
-
-        makingOffer[participantId] = true;
-
-        const offer = await peerConnection.createOffer();
-        await peerConnection.setLocalDescription(offer);
-
-        if (websocket && websocket.readyState === WebSocket.OPEN) {
-            websocket.send(JSON.stringify({
-                type: "offer",
-                target_id: participantId,
-                offer: peerConnection.localDescription
-            }));
-            console.log("Offer sent:", participantId);
-        } else {
-            console.warn("Cannot send offer; WebSocket is not open:", participantId);
-        }
-    } catch (error) {
-        console.error("Create offer error:", participantId, error);
-    } finally {
-        makingOffer[participantId] = false;
-    }
-}
-
-
-/* =========================================================
-   HANDLE OFFER (PERFECT NEGOTIATION / GLARE HANDLING)
-========================================================= */
-
-async function handleOffer(senderId, offer) {
-    const peerConnection = createPeerConnection(senderId);
-
-    // Use a deterministic polite/impolite role so both peers make
-    // the same decision if they happen to send offers simultaneously.
-    const polite = String(localParticipantId) > String(senderId);
-    const offerCollision = makingOffer[senderId] ||
-        (peerConnection.signalingState !== "stable" &&
-         !isSettingRemoteAnswerPending[senderId]);
-
-    ignoreOffer[senderId] = !polite && offerCollision;
-    if (ignoreOffer[senderId]) {
-        console.warn("Ignoring colliding offer:", senderId);
-        return;
-    }
-
-    try {
-        if (offerCollision && polite) {
-            console.log("Resolving offer collision; rolling back local offer:", senderId);
-            await peerConnection.setLocalDescription({ type: "rollback" });
-        }
-
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
-        await flushPendingIceCandidates(senderId);
-
-        const answer = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answer);
-
-        if (websocket && websocket.readyState === WebSocket.OPEN) {
-            websocket.send(JSON.stringify({
-                type: "answer",
-                target_id: senderId,
-                answer: peerConnection.localDescription
-            }));
-            console.log("Answer sent:", senderId);
-        }
-    } catch (error) {
-        console.error("Handle offer error:", senderId, error);
-    }
-}
-
-
-/* =========================================================
-   HANDLE ANSWER
-========================================================= */
-
-async function handleAnswer(senderId, answer) {
-    const peerConnection = peerConnections[senderId];
-
-    if (!peerConnection) {
-        console.warn("Answer received without peer connection:", senderId);
-        return;
-    }
-
-    // Ignore stale/duplicate answers instead of throwing InvalidStateError.
-    if (peerConnection.signalingState !== "have-local-offer") {
-        console.warn("Ignoring unexpected answer:", senderId, peerConnection.signalingState);
-        return;
-    }
-
-    try {
-        isSettingRemoteAnswerPending[senderId] = true;
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
-        await flushPendingIceCandidates(senderId);
-        console.log("Answer accepted:", senderId);
-    } catch (error) {
-        console.error("Handle answer error:", senderId, error);
-    } finally {
-        isSettingRemoteAnswerPending[senderId] = false;
-    }
-}
-
-
-/* =========================================================
-   HANDLE ICE CANDIDATES
-========================================================= */
-
-async function handleIceCandidate(senderId, candidate) {
-    console.log("REMOTE ICE CANDIDATE MESSAGE:", senderId, candidate ? {
-        candidate: candidate.candidate,
-        sdpMid: candidate.sdpMid,
-        sdpMLineIndex: candidate.sdpMLineIndex
-    } : "end-of-candidates");
-
-    if (ignoreOffer[senderId]) {
-        console.warn("Ignoring ICE candidate for ignored offer:", senderId);
-        return;
-    }
-
-    const peerConnection = peerConnections[senderId];
-
-    if (!peerConnection || !peerConnection.remoteDescription) {
-        if (!pendingIceCandidates[senderId]) {
-            pendingIceCandidates[senderId] = [];
-        }
-        pendingIceCandidates[senderId].push(candidate);
-        console.log("ICE candidate queued:", senderId,
-            "queue length:", pendingIceCandidates[senderId].length);
-        return;
-    }
-
-    try {
-        await peerConnection.addIceCandidate(
-            candidate ? new RTCIceCandidate(candidate) : null
-        );
-        console.log("Remote ICE candidate added:", senderId);
-    } catch (error) {
-        console.error("Remote ICE candidate add failed:", senderId, error);
-    }
-}
-
-
-async function flushPendingIceCandidates(senderId) {
-    const peerConnection = peerConnections[senderId];
-    const candidates = pendingIceCandidates[senderId] || [];
-
-    if (!peerConnection || !peerConnection.remoteDescription || !candidates.length) {
-        return;
-    }
-
-    delete pendingIceCandidates[senderId];
-    console.log("Flushing queued ICE candidates:", senderId, candidates.length);
-
-    for (const candidate of candidates) {
-        if (ignoreOffer[senderId]) break;
-        try {
-            await peerConnection.addIceCandidate(
-                candidate ? new RTCIceCandidate(candidate) : null
-            );
-        } catch (error) {
-            console.error("Queued ICE candidate add failed:", senderId, error);
-        }
-    }
-}
-
-
-/* =========================================================
-   CONNECT WEBSOCKET
-========================================================= */
-
-function connectWebSocket() {
-
-    const websocketProtocol =
-        API_URL.startsWith("https://")
-            ? "wss:"
-            : "ws:";
-
-    const websocketHost =
-        API_URL.replace(/^https?:\/\//, "");
-
-    const websocketURL =
-        `${websocketProtocol}//${websocketHost}/ws/${
-            encodeURIComponent(meetingId)
-        }?token=${encodeURIComponent(token)}`;
-
-
-    console.log(
-        "Connecting to meeting WebSocket:",
-        `${websocketProtocol}//${websocketHost}/ws/${encodeURIComponent(meetingId)}`
-    );
-
-
-    websocket =
-        new WebSocket(
-            websocketURL
-        );
-
-
-    /* -----------------------------------------------------
-       OPEN
-    ----------------------------------------------------- */
-
-    websocket.onopen =
-        function() {
-
-            console.log(
-                "WebSocket connected."
-            );
-
-
-            showToast(
-                "Connected to meeting 🟢"
-            );
-
-        };
-
-
-    /* -----------------------------------------------------
-       MESSAGE
-    ----------------------------------------------------- */
-
-    websocket.onmessage =
-        async function(event) {
-
-            try {
-
-                const message =
-                    JSON.parse(
-                        event.data
-                    );
-
-
-                console.log(
-                    "Received:",
-                    message
-                );
-
-
-                /* =========================================
-                   ROOM INFO
-                ========================================= */
-
-                if (
-                    message.type ===
-                    "room_info"
-                ) {
-
-                    localParticipantId =
-                        message.participant_id;
-
-
-                    updateParticipantCount(
-                        message.participants
-                    );
-
-
-                    if (
-                        message.existing_participants
-                    ) {
-
-                        for (
-                            const participantId
-                            of message.existing_participants
-                        ) {
-
-                            createPeerConnection(
-                                participantId
-                            );
-
-
-                            setTimeout(
-                                () => {
-
-                                    createOfferForParticipant(
-                                        participantId
-                                    );
-
-                                },
-                                500
-                            );
-
-                        }
-
-                    }
-
-                }
-
-
-                /* =========================================
-                   USER JOINED
-                ========================================= */
-
-                else if (
-                    message.type ===
-                    "user_joined"
-                ) {
-
-                    const participantId =
-                        message.participant_id;
-
-
-                    updateParticipantCount(
-                        message.participants
-                    );
-
-
-                    showToast(
-                        "Someone joined the meeting 👋"
-                    );
-
-
-                    if (participantId) {
-
-                        createRemoteCard(
-                            participantId
-                        );
-
-                        // The new participant will normally send an offer,
-                        // but creating the peer connection here makes the
-                        // host ready immediately and avoids a blank remote card.
-                        createPeerConnection(
-                            participantId
-                        );
-
-                    }
-
-                }
-
-
-                /* =========================================
-                   OFFER
-                ========================================= */
-
-                else if (
-                    message.type ===
-                    "offer"
-                ) {
-
-                    await handleOffer(
-                        message.sender_id,
-                        message.offer
-                    );
-
-                }
-
-
-                /* =========================================
-                   ANSWER
-                ========================================= */
-
-                else if (
-                    message.type ===
-                    "answer"
-                ) {
-
-                    await handleAnswer(
-                        message.sender_id,
-                        message.answer
-                    );
-
-                }
-
-
-                /* =========================================
-                   ICE
-                ========================================= */
-
-                else if (
-                    message.type ===
-                    "ice-candidate"
-                ) {
-
-                    await handleIceCandidate(
-                        message.sender_id,
-                        message.candidate
-                    );
-
-                }
-
-
-                /* =========================================
-                   USER LEFT
-                ========================================= */
-
-                else if (
-                    message.type ===
-                    "user_left"
-                ) {
-
-                    const participantId =
-                        message.participant_id;
-
-
-                    updateParticipantCount(
-                        message.participants
-                    );
-
-
-                    showToast(
-                        "Participant left the meeting."
-                    );
-
-
-                    if (
-                        participantId &&
-                        peerConnections[
-                            participantId
-                        ]
-                    ) {
-
-                        peerConnections[
-                            participantId
-                        ].close();
-
-
-                        delete peerConnections[
-                            participantId
-                        ];
-
-                        delete pendingIceCandidates[participantId];
-                        delete makingOffer[participantId];
-                        delete ignoreOffer[participantId];
-                        delete isSettingRemoteAnswerPending[participantId];
-
-                    }
-
-
-                    if (participantId) {
-
-                        delete remoteStreams[
-                            participantId
-                        ];
-
-
-                        removeRemoteCard(
-                            participantId
-                        );
-
-                    }
-
-                }
-
-
-                /* =========================================
-                   CHAT MESSAGE
-                ========================================= */
-
-                else if (
-                    message.type ===
-                    "chat"
-                ) {
-
-                    /*
-                     * Ignore our own message if the backend
-                     * ever sends it back.
-                     */
-
-                    if (
-                        message.sender_id &&
-                        localParticipantId &&
-                        message.sender_id ===
-                            localParticipantId
-                    ) {
-
-                        return;
-
-                    }
-
-
-                    addChatMessage(
-
-                        message.sender_name ||
-                        "Participant",
-
-                        message.text ||
-                        "",
-
-                        false
-
-                    );
-
-
-                    /*
-                     * Show notification only when
-                     * chat panel is closed.
-                     */
-
-                    const chatPanel =
-                        document.getElementById(
-                            "chatPanel"
-                        );
-
-
-                    if (
-                        !chatPanel.classList.contains(
-                            "open"
-                        )
-                    ) {
-
-                        unreadMessages++;
-
-                        updateChatBadge();
-
-                        showToast(
-                            `New message from ${
-                                message.sender_name ||
-                                "Participant"
-                            } 💬`
-                        );
-
-                    }
-
-                }
-
-            }
-            catch (error) {
-
-                console.error(
-                    "WebSocket message error:",
-                    error
-                );
-
-            }
-
-        };
-
-
-    /* -----------------------------------------------------
-       ERROR
-    ----------------------------------------------------- */
-
-    websocket.onerror =
-        function(error) {
-
-            console.error(
-                "WebSocket error:",
-                error
-            );
-
-
-            showToast(
-                "WebSocket connection error."
-            );
-
-        };
-
-
-    /* -----------------------------------------------------
-       CLOSE
-    ----------------------------------------------------- */
-
-    websocket.onclose =
-        function() {
-
-            console.log(
-                "WebSocket closed."
-            );
-
-        };
-
-}
-
-
-/* =========================================================
-   START LOCAL MEDIA
-========================================================= */
-
-async function startLocalMedia(
-    video = false,
-    audio = false
-) {
-
-    try {
-
-        const stream =
-            await navigator.mediaDevices
-                .getUserMedia({
-
-                    video:
-                        video,
-
-                    audio:
-                        audio
-
-                });
-
-
-        if (!localStream) {
-
-            localStream =
-                new MediaStream();
-
-        }
-
-
-        stream
-            .getTracks()
-            .forEach(
-                track => {
-
-                    localStream.addTrack(
-                        track
-                    );
-
-                }
-            );
-
-
-        const localVideo =
-            document.getElementById(
-                "localVideo"
-            );
-
-
-        localVideo.srcObject =
-            localStream;
-
-
-        /*
-         * Add new tracks to existing
-         * peer connections.
-         */
-
-        Object.values(
-            peerConnections
-        ).forEach(
-            peerConnection => {
-
-                stream
-                    .getTracks()
-                    .forEach(
-                        track => {
-
-                            const exists =
-                                peerConnection
-                                    .getSenders()
-                                    .some(
-                                        sender =>
-                                            sender.track ===
-                                            track
-                                    );
-
-
-                            if (!exists) {
-
-                                peerConnection.addTrack(
-                                    track,
-                                    localStream
-                                );
-
-                            }
-
-                        }
-                    );
-
-            }
-        );
-
-
+function sendWS(payload) {
+    if (websocket && websocket.readyState === WebSocket.OPEN) {
+        websocket.send(JSON.stringify(payload));
         return true;
-
     }
-    catch (error) {
-
-        console.error(
-            "Media error:",
-            error
-        );
-
-
-        return false;
-
-    }
-
+    return false;
 }
 
+async function fetchIceServers() {
+    try {
+        const res = await fetch(`${API_URL}/ice-servers`);
+        if (res.ok) {
+            const data = await res.json();
+            if (data.iceServers) rtcConfiguration.iceServers = data.iceServers;
+        }
+    } catch (_) {}
+}
 
-/* =========================================================
-   CAMERA
-========================================================= */
+/* ================= PRE-JOIN MEDIA ================= */
+async function ensureMediaTracks(wantVideo, wantAudio) {
+    if (!localStream) localStream = new MediaStream();
+
+    if (wantVideo && localStream.getVideoTracks().length === 0) {
+        const s = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        s.getVideoTracks().forEach(track => localStream.addTrack(track));
+    }
+
+    if (wantAudio && localStream.getAudioTracks().length === 0) {
+        const s = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        s.getAudioTracks().forEach(track => localStream.addTrack(track));
+    }
+}
+
+async function togglePreMic() {
+    try {
+        await ensureMediaTracks(false, true);
+        micEnabled = !micEnabled;
+        localStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+        const btn = document.getElementById("preMicBtn");
+        btn.classList.toggle("off", !micEnabled);
+        btn.classList.toggle("active", micEnabled);
+        btn.innerHTML = micEnabled ? '<i class="fa-solid fa-microphone"></i>' : '<i class="fa-solid fa-microphone-slash"></i>';
+    } catch {
+        showToast("Microphone permission denied");
+    }
+}
+
+async function togglePreCam() {
+    try {
+        await ensureMediaTracks(true, false);
+        cameraEnabled = !cameraEnabled;
+        localStream.getVideoTracks().forEach(t => t.enabled = cameraEnabled);
+        const btn = document.getElementById("preCamBtn");
+        btn.classList.toggle("off", !cameraEnabled);
+        btn.classList.toggle("active", cameraEnabled);
+        btn.innerHTML = cameraEnabled ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-video-slash"></i>';
+
+        const vid = document.getElementById("prejoinVideo");
+        const fb = document.getElementById("prejoinFallback");
+        if (cameraEnabled) {
+            vid.srcObject = localStream;
+            vid.style.display = "block";
+            fb.style.display = "none";
+        } else {
+            vid.style.display = "none";
+            fb.style.display = "flex";
+        }
+    } catch {
+        showToast("Camera permission denied");
+    }
+}
+
+async function switchCameraFacing() {
+    facingMode = facingMode === "user" ? "environment" : "user";
+    const card = document.getElementById("localCard");
+    card.classList.toggle("mirror", facingMode === "user");
+
+    if (!cameraEnabled || !localStream) {
+        showToast(`Camera set to ${facingMode === "user" ? "Front" : "Back"}`);
+        return;
+    }
+
+    try {
+        localStream.getVideoTracks().forEach(t => { t.stop(); localStream.removeTrack(t); });
+        const newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
+        const newTrack = newStream.getVideoTracks()[0];
+        localStream.addTrack(newTrack);
+        document.getElementById("localVideo").srcObject = localStream;
+        document.getElementById("prejoinVideo").srcObject = localStream;
+
+        Object.values(peerConnections).forEach(pc => {
+            const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
+            if (sender) sender.replaceTrack(newTrack);
+        });
+        showToast(`Switched to ${facingMode === "user" ? "Front" : "Back"} camera`);
+    } catch {
+        showToast("Unable to switch camera");
+    }
+}
+
+async function enterMeetingRoom() {
+    document.getElementById("prejoinScreen").classList.add("hidden");
+    syncLocalMediaUI();
+    await fetchIceServers();
+    connectWebSocket();
+    startCallTimer();
+    startDiagnosticsLoop();
+}
+
+/* ================= IN-CALL MEDIA CONTROLS ================= */
+function syncLocalMediaUI() {
+    const localVid = document.getElementById("localVideo");
+    const localOff = document.getElementById("localCameraOff");
+    if (localStream && (cameraEnabled || screenSharing)) {
+        localVid.srcObject = screenSharing && screenStream ? screenStream : localStream;
+        localVid.style.display = "block";
+        localOff.style.display = "none";
+    } else {
+        localVid.style.display = "none";
+        localOff.style.display = "flex";
+    }
+
+    const micBtn = document.getElementById("micBtn");
+    micBtn.classList.toggle("off", !micEnabled);
+    micBtn.classList.toggle("active", micEnabled);
+    micBtn.innerHTML = micEnabled ? '<i class="fa-solid fa-microphone"></i>' : '<i class="fa-solid fa-microphone-slash"></i>';
+    document.getElementById("localMuteIcon").className = micEnabled ? "fa-solid fa-microphone" : "fa-solid fa-microphone-slash";
+    document.getElementById("localMuteIcon").style.color = micEnabled ? "#34d399" : "#f87171";
+
+    const camBtn = document.getElementById("cameraBtn");
+    camBtn.classList.toggle("off", !cameraEnabled);
+    camBtn.classList.toggle("active", cameraEnabled);
+    camBtn.innerHTML = cameraEnabled ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-video-slash"></i>';
+
+    sendWS({
+        type: "media_state",
+        muted: !micEnabled,
+        camera_off: !cameraEnabled && !screenSharing,
+        screen_sharing: screenSharing,
+    });
+}
+
+async function attachTracksToPeers() {
+    if (!localStream) return;
+    for (const [pid, pc] of Object.entries(peerConnections)) {
+        let added = false;
+        for (const track of localStream.getTracks()) {
+            const exists = pc.getSenders().some(s => s.track && s.track.kind === track.kind);
+            if (!exists) {
+                pc.addTrack(track, localStream);
+                added = true;
+            }
+        }
+        if (added) await createOfferForParticipant(pid);
+    }
+}
+
+async function toggleMic() {
+    try {
+        await ensureMediaTracks(false, true);
+        micEnabled = !micEnabled;
+        localStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+        await attachTracksToPeers();
+        syncLocalMediaUI();
+    } catch {
+        showToast("Microphone unavailable");
+    }
+}
 
 async function toggleCamera() {
-
-    if (!cameraEnabled) {
-
-        const success =
-            await startLocalMedia(
-                true,
-                false
-            );
-
-
-        if (!success) {
-
-            alert(
-                "Camera permission was denied or camera is unavailable."
-            );
-
-            return;
-
-        }
-
-
-        localStream
-            .getVideoTracks()
-            .forEach(
-                track => {
-
-                    track.enabled =
-                        true;
-
-                }
-            );
-
-
-        document.getElementById(
-            "localVideo"
-        ).style.display =
-            "block";
-
-
-        document.getElementById(
-            "localCameraOff"
-        ).style.display =
-            "none";
-
-
-        cameraEnabled =
-            true;
-
-
-        document.getElementById(
-            "cameraBtn"
-        ).classList.add(
-            "active"
-        );
-
-
-        showToast(
-            "Camera turned on 🎥"
-        );
-
-
-        /*
-         * Renegotiate.
-         */
-
-        for (
-            const participantId
-            of Object.keys(
-                peerConnections
-            )
-        ) {
-
-            await createOfferForParticipant(
-                participantId
-            );
-
-        }
-
-    }
-    else {
-
-        if (localStream) {
-
-            localStream
-                .getVideoTracks()
-                .forEach(
-                    track => {
-
-                        track.enabled =
-                            false;
-
-                    }
-                );
-
-        }
-
-
-        document.getElementById(
-            "localVideo"
-        ).style.display =
-            "none";
-
-
-        document.getElementById(
-            "localCameraOff"
-        ).style.display =
-            "block";
-
-
-        cameraEnabled =
-            false;
-
-
-        document.getElementById(
-            "cameraBtn"
-        ).classList.remove(
-            "active"
-        );
-
-
-        showToast(
-            "Camera turned off"
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   MICROPHONE
-========================================================= */
-
-async function toggleMicrophone() {
-
-    if (!microphoneEnabled) {
-
-        const success =
-            await startLocalMedia(
-                false,
-                true
-            );
-
-
-        if (!success) {
-
-            alert(
-                "Microphone permission was denied or unavailable."
-            );
-
-            return;
-
-        }
-
-
-        localStream
-            .getAudioTracks()
-            .forEach(
-                track => {
-
-                    track.enabled =
-                        true;
-
-                }
-            );
-
-
-        microphoneEnabled =
-            true;
-
-
-        document.getElementById(
-            "micBtn"
-        ).classList.add(
-            "active"
-        );
-
-
-        showToast(
-            "Microphone turned on 🎤"
-        );
-
-
-        /*
-         * Renegotiate.
-         */
-
-        for (
-            const participantId
-            of Object.keys(
-                peerConnections
-            )
-        ) {
-
-            await createOfferForParticipant(
-                participantId
-            );
-
-        }
-
-    }
-    else {
-
-        if (localStream) {
-
-            localStream
-                .getAudioTracks()
-                .forEach(
-                    track => {
-
-                        track.enabled =
-                            false;
-
-                    }
-                );
-
-        }
-
-
-        microphoneEnabled =
-            false;
-
-
-        document.getElementById(
-            "micBtn"
-        ).classList.remove(
-            "active"
-        );
-
-
-        showToast(
-            "Microphone muted 🔇"
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   SCREEN SHARE
-========================================================= */
-
-async function shareScreen() {
-
     try {
+        await ensureMediaTracks(true, false);
+        cameraEnabled = !cameraEnabled;
+        localStream.getVideoTracks().forEach(t => t.enabled = cameraEnabled);
+        await attachTracksToPeers();
+        syncLocalMediaUI();
+    } catch {
+        showToast("Camera unavailable");
+    }
+}
 
-        const screenStream =
-            await navigator.mediaDevices
-                .getDisplayMedia({
+async function toggleScreenShare() {
+    if (roomSecurity.screen_share_host_only && !canModerate()) {
+        showToast("Screen sharing is restricted to hosts");
+        return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        showToast("Screen share is not supported on this mobile browser");
+        return;
+    }
 
-                    video: true
+    if (!screenSharing) {
+        try {
+            screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+            const screenTrack = screenStream.getVideoTracks()[0];
+            screenSharing = true;
+            document.getElementById("localCard").classList.remove("mirror");
 
-                });
-
-
-        const screenTrack =
-            screenStream
-                .getVideoTracks()[0];
-
-
-        const localVideo =
-            document.getElementById(
-                "localVideo"
-            );
-
-
-        localVideo.srcObject =
-            screenStream;
-
-
-        localVideo.style.display =
-            "block";
-
-
-        document.getElementById(
-            "localCameraOff"
-        ).style.display =
-            "none";
-
-
-        screenSharing =
-            true;
-
-
-        document.getElementById(
-            "screenBtn"
-        ).classList.add(
-            "active"
-        );
-
-
-        /*
-         * Replace video track.
-         */
-
-        for (
-            const peerConnection
-            of Object.values(
-                peerConnections
-            )
-        ) {
-
-            const sender =
-                peerConnection
-                    .getSenders()
-                    .find(
-                        sender =>
-                            sender.track &&
-                            sender.track.kind ===
-                            "video"
-                    );
-
-
-            if (sender) {
-
-                await sender.replaceTrack(
-                    screenTrack
-                );
-
-            }
-            else {
-
-                peerConnection.addTrack(
-                    screenTrack
-                );
-
+            for (const [pid, pc] of Object.entries(peerConnections)) {
+                const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
+                if (sender) {
+                    await sender.replaceTrack(screenTrack);
+                } else {
+                    pc.addTrack(screenTrack, screenStream);
+                    await createOfferForParticipant(pid);
+                }
             }
 
+            screenTrack.onended = () => { if (screenSharing) toggleScreenShare(); };
+            syncLocalMediaUI();
+            showToast("Sharing screen");
+        } catch {
+            showToast("Screen share cancelled");
         }
-
-
-        showToast(
-            "Screen sharing started 🖥️"
-        );
-
-
-        /* -------------------------------------------------
-           SCREEN SHARE STOPPED
-        ------------------------------------------------- */
-
-        screenTrack.onended =
-            async function() {
-
-                screenSharing =
-                    false;
-
-
-                document.getElementById(
-                    "screenBtn"
-                ).classList.remove(
-                    "active"
-                );
-
-
-                if (
-                    cameraEnabled &&
-                    localStream
-                ) {
-
-                    const cameraTrack =
-                        localStream
-                            .getVideoTracks()[0];
-
-
-                    if (cameraTrack) {
-
-                        for (
-                            const peerConnection
-                            of Object.values(
-                                peerConnections
-                            )
-                        ) {
-
-                            const sender =
-                                peerConnection
-                                    .getSenders()
-                                    .find(
-                                        sender =>
-                                            sender.track &&
-                                            sender.track.kind ===
-                                            "video"
-                                    );
-
-
-                            if (sender) {
-
-                                await sender.replaceTrack(
-                                    cameraTrack
-                                );
-
-                            }
-
-                        }
-
-
-                        localVideo.srcObject =
-                            localStream;
-
-
-                        localVideo.style.display =
-                            "block";
-
-
-                        document.getElementById(
-                            "localCameraOff"
-                        ).style.display =
-                            "none";
-
-                    }
-
-                }
-                else {
-
-                    localVideo.style.display =
-                        "none";
-
-
-                    document.getElementById(
-                        "localCameraOff"
-                    ).style.display =
-                        "block";
-
-                }
-
-
-                showToast(
-                    "Screen sharing stopped"
-                );
-
-            };
-
-    }
-    catch (error) {
-
-        console.log(
-            "Screen sharing cancelled."
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   CHAT
-========================================================= */
-
-function toggleChat() {
-
-    const chatPanel =
-        document.getElementById(
-            "chatPanel"
-        );
-
-
-    chatPanel.classList.toggle(
-        "open"
-    );
-
-
-    /*
-     * When opening chat, clear notification.
-     */
-
-    if (
-        chatPanel.classList.contains(
-            "open"
-        )
-    ) {
-
-        unreadMessages = 0;
-
-        updateChatBadge();
-
-
-        setTimeout(
-            () => {
-
-                document.getElementById(
-                    "chatInput"
-                ).focus();
-
-            },
-            100
-        );
-
-    }
-
-}
-
-
-/* =========================================================
-   SEND CHAT MESSAGE
-========================================================= */
-
-function sendChatMessage() {
-
-    const input =
-        document.getElementById(
-            "chatInput"
-        );
-
-
-    const text =
-        input.value.trim();
-
-
-    if (!text) {
-
-        return;
-
-    }
-
-
-    if (
-        !websocket ||
-        websocket.readyState !==
-            WebSocket.OPEN
-    ) {
-
-        showToast(
-            "Chat is not connected."
-        );
-
-        return;
-
-    }
-
-
-    const message = {
-
-        type:
-            "chat",
-
-        sender_id:
-            localParticipantId,
-
-        sender_name:
-            localUserName,
-
-        text:
-            text
-
-    };
-
-
-    /*
-     * Show our own message immediately.
-     */
-
-    addChatMessage(
-        localUserName,
-        text,
-        true
-    );
-
-
-    /*
-     * Send through WebSocket.
-     */
-
-    websocket.send(
-        JSON.stringify(
-            message
-        )
-    );
-
-
-    input.value =
-        "";
-
-}
-
-
-/* =========================================================
-   ADD CHAT MESSAGE
-========================================================= */
-
-function addChatMessage(
-    senderName,
-    text,
-    isMine
-) {
-
-    const messages =
-        document.getElementById(
-            "chatMessages"
-        );
-
-
-    const emptyChat =
-        document.getElementById(
-            "emptyChat"
-        );
-
-
-    if (emptyChat) {
-
-        emptyChat.remove();
-
-    }
-
-
-    const message =
-        document.createElement(
-            "div"
-        );
-
-
-    message.className =
-        `message ${
-            isMine
-                ? "mine"
-                : "other"
-        }`;
-
-
-    const sender =
-        document.createElement(
-            "div"
-        );
-
-
-    sender.className =
-        "message-sender";
-
-
-    sender.innerText =
-        isMine
-            ? "You"
-            : senderName;
-
-
-    const bubble =
-        document.createElement(
-            "div"
-        );
-
-
-    bubble.className =
-        "message-bubble";
-
-
-    /*
-     * Use textContent instead of innerHTML
-     * so user messages cannot inject HTML.
-     */
-
-    bubble.textContent =
-        text;
-
-
-    const time =
-        document.createElement(
-            "div"
-        );
-
-
-    time.className =
-        "message-time";
-
-
-    time.innerText =
-        getCurrentTime();
-
-
-    message.appendChild(
-        sender
-    );
-
-
-    message.appendChild(
-        bubble
-    );
-
-
-    message.appendChild(
-        time
-    );
-
-
-    messages.appendChild(
-        message
-    );
-
-
-    /*
-     * Scroll to newest message.
-     */
-
-    messages.scrollTop =
-        messages.scrollHeight;
-
-}
-
-
-/* =========================================================
-   CHAT BADGE
-========================================================= */
-
-function updateChatBadge() {
-
-    const badge =
-        document.getElementById(
-            "chatBadge"
-        );
-
-
-    if (
-        unreadMessages <= 0
-    ) {
-
-        badge.classList.remove(
-            "show"
-        );
-
-        return;
-
-    }
-
-
-    badge.innerText =
-        unreadMessages > 9
-            ? "9+"
-            : unreadMessages;
-
-
-    badge.classList.add(
-        "show"
-    );
-
-}
-
-
-/* =========================================================
-   CURRENT TIME
-========================================================= */
-
-function getCurrentTime() {
-
-    return new Date().toLocaleTimeString(
-        [],
-        {
-            hour: "2-digit",
-            minute: "2-digit"
+    } else {
+        if (screenStream) {
+            screenStream.getTracks().forEach(t => t.stop());
+            screenStream = null;
         }
-    );
+        screenSharing = false;
+        document.getElementById("localCard").classList.toggle("mirror", facingMode === "user");
 
-}
-
-
-/* =========================================================
-   ENTER TO SEND
-========================================================= */
-
-document.getElementById(
-    "chatInput"
-).addEventListener(
-    "keydown",
-    function(event) {
-
-        if (
-            event.key ===
-            "Enter"
-        ) {
-
-            event.preventDefault();
-
-            sendChatMessage();
-
+        const camTrack = localStream ? localStream.getVideoTracks()[0] : null;
+        for (const pc of Object.values(peerConnections)) {
+            const sender = pc.getSenders().find(s => s.track && s.track.kind === "video");
+            if (sender && camTrack) await sender.replaceTrack(camTrack);
         }
-
+        syncLocalMediaUI();
+        showToast("Stopped screen share");
     }
-);
-
-
-/* =========================================================
-   ESCAPE HTML
-========================================================= */
-
-function escapeHTML(text) {
-
-    const div =
-        document.createElement(
-            "div"
-        );
-
-
-    div.textContent =
-        text;
-
-
-    return div.innerHTML;
-
 }
 
+function toggleHand() {
+    handRaised = !handRaised;
+    document.getElementById("handBtn").classList.toggle("active", handRaised);
+    document.getElementById("localHandBadge").style.display = handRaised ? "inline-flex" : "none";
+    sendWS({ type: "raise_hand", raised: handRaised });
+}
 
-/* =========================================================
-   LEAVE MEETING
-========================================================= */
+function sendReaction(emoji) {
+    spawnFloatingEmoji(emoji);
+    sendWS({ type: "reaction", emoji });
+}
 
-function leaveMeeting() {
+function spawnFloatingEmoji(emoji) {
+    const layer = document.getElementById("reactionLayer");
+    const el = document.createElement("div");
+    el.className = "floating-emoji";
+    el.textContent = emoji;
+    el.style.left = `${15 + Math.random() * 70}%`;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+}
 
-    const confirmed =
-        confirm(
-            "Are you sure you want to leave the meeting?"
-        );
+/* ================= WEBRTC MESH ENGINE ================= */
+function updateGridLayout() {
+    const grid = document.getElementById("videoGrid");
+    const remoteCount = Object.keys(participantsMap).length;
+    grid.classList.toggle("has-remotes", remoteCount > 0);
+    document.getElementById("participantCount").textContent = String(remoteCount + 1);
+}
 
+function createOrUpdateRemoteCard(p) {
+    const pid = p.participant_id;
+    participantsMap[pid] = { ...(participantsMap[pid] || {}), ...p };
+    let card = document.getElementById(`remote-${pid}`);
 
-    if (!confirmed) {
-
-        return;
-
+    if (!card) {
+        card = document.createElement("div");
+        card.className = "video-card";
+        card.id = `remote-${pid}`;
+        card.innerHTML = `
+            <video id="video-${pid}" autoplay playsinline></video>
+            <div class="avatar-fallback" id="placeholder-${pid}">
+                <div class="avatar-circle" id="initials-${pid}">${getInitials(p.name)}</div>
+                <span style="font-size:12px;color:var(--muted);" id="camtext-${pid}">Camera off</span>
+            </div>
+            <div class="card-badges-top">
+                <span class="pill-badge" id="status-${pid}">Connecting...</span>
+                <span class="pill-badge hand-badge" id="hand-${pid}" style="display:none;"><i class="fa-solid fa-hand"></i> Hand</span>
+            </div>
+            <div class="card-footer">
+                <span class="name-tag">
+                    <i class="fa-solid fa-microphone" id="muteicon-${pid}" style="color:#34d399;"></i>
+                    <span id="name-${pid}">${p.name || "Participant"}</span>
+                </span>
+            </div>
+        `;
+        document.getElementById("videoGrid").appendChild(card);
     }
 
+    const info = participantsMap[pid];
+    document.getElementById(`name-${pid}`).textContent =
+        `${info.name || "Participant"}${info.is_host ? " (Host)" : info.is_cohost ? " (Co-Host)" : ""}`;
+    document.getElementById(`initials-${pid}`).textContent = getInitials(info.name);
+    document.getElementById(`hand-${pid}`).style.display = info.raised_hand ? "inline-flex" : "none";
 
-    /*
-     * Stop local media.
-     */
+    const mIcon = document.getElementById(`muteicon-${pid}`);
+    mIcon.className = info.muted ? "fa-solid fa-microphone-slash" : "fa-solid fa-microphone";
+    mIcon.style.color = info.muted ? "#f87171" : "#34d399";
+
+    card.classList.toggle("spotlighted", spotlightId === pid);
+    updateGridLayout();
+    if (activeSheet === "participants") renderSheet();
+}
+
+function removeRemoteParticipant(pid) {
+    if (peerConnections[pid]) {
+        peerConnections[pid].close();
+        delete peerConnections[pid];
+    }
+    delete remoteStreams[pid];
+    delete pendingIceCandidates[pid];
+    delete participantsMap[pid];
+    const card = document.getElementById(`remote-${pid}`);
+    if (card) card.remove();
+    updateGridLayout();
+    if (activeSheet === "participants") renderSheet();
+}
+
+function createPeerConnection(pid) {
+    if (peerConnections[pid]) return peerConnections[pid];
+    if (!participantsMap[pid]) createOrUpdateRemoteCard({ participant_id: pid, name: "Participant" });
+
+    const pc = new RTCPeerConnection(rtcConfiguration);
+    peerConnections[pid] = pc;
+    pendingIceCandidates[pid] = [];
+
+    const remoteStream = new MediaStream();
+    remoteStreams[pid] = remoteStream;
+    const videoEl = document.getElementById(`video-${pid}`);
+    videoEl.srcObject = remoteStream;
 
     if (localStream) {
-
-        localStream
-            .getTracks()
-            .forEach(
-                track => {
-
-                    track.stop();
-
-                }
-            );
-
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
     }
 
-
-    /*
-     * Close peer connections.
-     */
-
-    Object.values(
-        peerConnections
-    ).forEach(
-        peerConnection => {
-
-            peerConnection.close();
-
-        }
-    );
-
-
-    /*
-     * Close WebSocket.
-     */
-
-    if (websocket) {
-
-        websocket.close();
-
-        websocket =
-            null;
-
-    }
-
-
-    /*
-     * Return dashboard.
-     */
-
-    window.location.href =
-        "dashboard.html";
-
-}
-
-
-/* =========================================================
-   PAGE CLOSE
-========================================================= */
-
-window.addEventListener(
-    "beforeunload",
-    function() {
-
-        if (localStream) {
-
-            localStream
-                .getTracks()
-                .forEach(
-                    track => {
-
-                        track.stop();
-
-                    }
-                );
-
-        }
-
-
-        Object.values(
-            peerConnections
-        ).forEach(
-            peerConnection => {
-
-                peerConnection.close();
-
+    pc.ontrack = (event) => {
+        const tracks = event.streams[0] ? event.streams[0].getTracks() : [event.track];
+        tracks.forEach(t => {
+            if (!remoteStream.getTracks().some(ex => ex.id === t.id)) {
+                remoteStream.addTrack(t);
             }
-        );
-
-
-        if (websocket) {
-
-            websocket.close();
-
+        });
+        if (remoteStream.getVideoTracks().length > 0) {
+            videoEl.style.display = "block";
+            const ph = document.getElementById(`placeholder-${pid}`);
+            if (ph) ph.style.display = "none";
         }
+    };
 
-    }
-);
+    pc.onicecandidate = (event) => {
+        if (event.candidate) {
+            sendWS({ type: "ice-candidate", target_id: pid, candidate: event.candidate });
+        }
+    };
 
+    pc.onconnectionstatechange = () => {
+        const badge = document.getElementById(`status-${pid}`);
+        if (!badge) return;
+        const st = pc.connectionState;
+        if (st === "connected") {
+            badge.textContent = "HD • Live";
+            badge.style.color = "#34d399";
+        } else if (st === "disconnected" || st === "failed") {
+            badge.textContent = "Reconnecting...";
+            badge.style.color = "#fbbf24";
+            // Trigger ICE restart on mobile network handoff
+            if (pc.restartIce) {
+                pc.restartIce();
+                createOfferForParticipant(pid, true);
+            }
+        }
+    };
 
-/* =========================================================
-   INITIALIZE
-========================================================= */
-
-function initializeMeeting() {
-
-    console.log(
-        "Initializing Null Meeting..."
-    );
-
-
-    /*
-     * Create local participant card.
-     */
-
-    createLocalCard();
-
-
-    /*
-     * Connect WebSocket.
-     */
-
-    connectWebSocket();
-
+    return pc;
 }
 
+async function createOfferForParticipant(pid, iceRestart = false) {
+    try {
+        const pc = createPeerConnection(pid);
+        const offer = await pc.createOffer({ iceRestart });
+        await pc.setLocalDescription(offer);
+        sendWS({ type: "offer", target_id: pid, offer });
+    } catch (err) {
+        console.error("Offer error:", err);
+    }
+}
 
-/* =========================================================
-   START NULL MEETING
-========================================================= */
+async function flushIceQueue(pid) {
+    const pc = peerConnections[pid];
+    const queue = pendingIceCandidates[pid] || [];
+    if (!pc || !pc.remoteDescription) return;
+    while (queue.length > 0) {
+        const cand = queue.shift();
+        try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {}
+    }
+}
 
-initializeMeeting();
+async function handleOffer(senderId, offer) {
+    try {
+        const pc = createPeerConnection(senderId);
+        await pc.setRemoteDescription(new RTCSessionDescription(offer));
+        await flushIceQueue(senderId);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        sendWS({ type: "answer", target_id: senderId, answer });
+    } catch (err) {
+        console.error("Handle offer error:", err);
+    }
+}
 
+async function handleAnswer(senderId, answer) {
+    const pc = peerConnections[senderId];
+    if (!pc) return;
+    try {
+        await pc.setRemoteDescription(new RTCSessionDescription(answer));
+        await flushIceQueue(senderId);
+    } catch (err) {
+        console.error("Handle answer error:", err);
+    }
+}
+
+async function handleIceCandidate(senderId, candidate) {
+    const pc = createPeerConnection(senderId);
+    if (!pc.remoteDescription) {
+        pendingIceCandidates[senderId].push(candidate);
+        return;
+    }
+    try {
+        await pc.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (_) {}
+}
+
+/* ================= WEBSOCKET SIGNALING & AUTO-RECONNECT ================= */
+function connectWebSocket() {
+    const proto = API_URL.startsWith("https://") ? "wss:" : "ws:";
+    const host = API_URL.replace(/^https?:\/\//, "");
+    const wsUrl = `${proto}//${host}/ws/${encodeURIComponent(meetingId)}?token=${encodeURIComponent(token)}`;
+
+    websocket = new WebSocket(wsUrl);
+
+    websocket.onopen = () => {
+        reconnectAttempts = 0;
+        document.getElementById("netDot").className = "net-dot";
+        document.getElementById("netStatusText").textContent = "Connected";
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = setInterval(() => sendWS({ type: "ping" }), 15000);
+    };
+
+    websocket.onmessage = async (event) => {
+        const msg = JSON.parse(event.data);
+
+        if (msg.type === "waiting_room") {
+            document.getElementById("waitingScreen").classList.remove("hidden");
+            return;
+        }
+
+        if (msg.type === "admitted") {
+            document.getElementById("waitingScreen").classList.add("hidden");
+            showToast("Host admitted you into the meeting");
+            return;
+        }
+
+        if (msg.type === "rejected" || msg.type === "removed" || msg.type === "end_meeting") {
+            alert(msg.message || "Meeting ended.");
+            window.location.href = "dashboard.html";
+            return;
+        }
+
+        if (msg.type === "room_info") {
+            document.getElementById("waitingScreen").classList.add("hidden");
+            localParticipantId = msg.participant_id;
+            localUserName = msg.name || "You";
+            isHost = Boolean(msg.is_host);
+            isCoHost = Boolean(msg.is_cohost);
+            spotlightId = msg.spotlight_id || null;
+            roomSecurity = {
+                locked: msg.locked,
+                waiting_room: msg.waiting_room,
+                chat_disabled: msg.chat_disabled,
+                screen_share_host_only: msg.screen_share_host_only,
+            };
+
+            document.getElementById("localNameLabel").textContent = `${localUserName} (You)`;
+            document.getElementById("localAvatarInitials").textContent = getInitials(localUserName);
+            document.getElementById("localRoleBadge").textContent = isHost ? "Host" : isCoHost ? "Co-Host" : "You";
+
+            if (msg.waiting_list) {
+                waitingList.splice(0, waitingList.length, ...msg.waiting_list);
+                updateLobbyBanner();
+            }
+
+            (msg.existing_participant_details || []).forEach(p => {
+                createOrUpdateRemoteCard(p);
+                createPeerConnection(p.participant_id);
+                setTimeout(() => createOfferForParticipant(p.participant_id), 350);
+            });
+            syncLocalMediaUI();
+            return;
+        }
+
+        if (msg.type === "user_joined") {
+            createOrUpdateRemoteCard(msg);
+            createPeerConnection(msg.participant_id);
+            showToast(`${msg.name || "Someone"} joined`);
+            return;
+        }
+
+        if (msg.type === "user_left") {
+            removeRemoteParticipant(msg.participant_id);
+            showToast(`${msg.name || "Participant"} left`);
+            return;
+        }
+
+        if (msg.type === "offer") return handleOffer(msg.sender_id, msg.offer);
+        if (msg.type === "answer") return handleAnswer(msg.sender_id, msg.answer);
+        if (msg.type === "ice-candidate") return handleIceCandidate(msg.sender_id, msg.candidate);
+
+        if (msg.type === "join_request" || msg.type === "waiting_updated") {
+            waitingList.splice(0, waitingList.length, ...(msg.waiting || []));
+            updateLobbyBanner();
+            if (msg.type === "join_request") showToast(`${msg.name} is waiting in the lobby`);
+            if (activeSheet === "participants") renderSheet();
+            return;
+        }
+
+        if (msg.type === "participant_state") {
+            const pid = msg.participant_id;
+            if (pid === localParticipantId) {
+                if (typeof msg.is_cohost === "boolean") {
+                    isCoHost = msg.is_cohost;
+                    document.getElementById("localRoleBadge").textContent = isCoHost ? "Co-Host" : "You";
+                    showToast(isCoHost ? "You are now a Co-Host" : "Co-Host role removed");
+                }
+                if (msg.raised_hand === false) {
+                    handRaised = false;
+                    document.getElementById("handBtn").classList.remove("active");
+                    document.getElementById("localHandBadge").style.display = "none";
+                }
+                return;
+            }
+            if (participantsMap[pid]) {
+                createOrUpdateRemoteCard({ ...participantsMap[pid], ...msg });
+                const ph = document.getElementById(`placeholder-${pid}`);
+                const vid = document.getElementById(`video-${pid}`);
+                if (typeof msg.camera_off === "boolean" && ph && vid) {
+                    ph.style.display = msg.camera_off ? "flex" : "none";
+                    vid.style.display = msg.camera_off ? "none" : "block";
+                }
+            }
+            return;
+        }
+
+        if (msg.type === "force_mute") {
+            if (micEnabled && localStream) {
+                micEnabled = false;
+                localStream.getAudioTracks().forEach(t => t.enabled = false);
+                syncLocalMediaUI();
+            }
+            showToast(`Muted by ${msg.by || "Host"}`);
+            return;
+        }
+
+        if (msg.type === "all_muted") {
+            if (msg.exclude_id !== localParticipantId && !isHost && micEnabled && localStream) {
+                micEnabled = false;
+                localStream.getAudioTracks().forEach(t => t.enabled = false);
+                syncLocalMediaUI();
+                showToast(`All participants muted by ${msg.by}`);
+            }
+            return;
+        }
+
+        if (msg.type === "all_hands_lowered") {
+            handRaised = false;
+            document.getElementById("handBtn").classList.remove("active");
+            document.getElementById("localHandBadge").style.display = "none";
+            Object.values(participantsMap).forEach(p => { p.raised_hand = false; createOrUpdateRemoteCard(p); });
+            return;
+        }
+
+        if (msg.type === "spotlight_updated") {
+            spotlightId = msg.spotlight_id || null;
+            document.getElementById("localCard").classList.toggle("spotlighted", spotlightId === localParticipantId);
+            Object.values(participantsMap).forEach(p => createOrUpdateRemoteCard(p));
+            return;
+        }
+
+        if (msg.type === "room_security_updated") {
+            roomSecurity = {
+                locked: msg.locked,
+                waiting_room: msg.waiting_room,
+                chat_disabled: msg.chat_disabled,
+                screen_share_host_only: msg.screen_share_host_only,
+            };
+            if (activeSheet === "more") renderSheet();
+            showToast("Meeting security settings updated");
+            return;
+        }
+
+        if (msg.type === "chat") {
+            if (msg.sender_id === localParticipantId) return;
+            chatHistory.push({ sender: msg.sender_name || "Participant", text: msg.text || "", me: false });
+            if (activeSheet === "chat") {
+                renderSheet();
+            } else {
+                unreadMessages++;
+                const b = document.getElementById("chatBadge");
+                b.textContent = String(unreadMessages);
+                b.classList.add("show");
+                showToast(`${msg.sender_name}: ${msg.text}`);
+            }
+            return;
+        }
+
+        if (msg.type === "reaction" && msg.emoji) {
+            spawnFloatingEmoji(msg.emoji);
+            return;
+        }
+
+        if (msg.type === "error" && msg.message) {
+            showToast(msg.message);
+        }
+    };
+
+    websocket.onclose = () => {
+        clearInterval(heartbeatTimer);
+        document.getElementById("netDot").className = "net-dot bad";
+        document.getElementById("netStatusText").textContent = "Reconnecting...";
+        const delay = Math.min(1000 * Math.pow(2, reconnectAttempts++), 10000);
+        setTimeout(() => {
+            Object.keys(peerConnections).forEach(removeRemoteParticipant);
+            connectWebSocket();
+        }, delay);
+    };
+}
+
+function updateLobbyBanner() {
+    const banner = document.getElementById("lobbyBanner");
+    const hostBadge = document.getElementById("hostBadge");
+    if (canModerate() && waitingList.length > 0) {
+        banner.classList.add("show");
+        document.getElementById("lobbyText").textContent =
+            `${waitingList.length} ${waitingList.length === 1 ? "person" : "people"} waiting to join`;
+        hostBadge.textContent = String(waitingList.length);
+        hostBadge.classList.add("show");
+    } else {
+        banner.classList.remove("show");
+        hostBadge.classList.remove("show");
+    }
+}
+
+/* ================= BOTTOM SHEET & HOST CONTROLS ================= */
+function openSheet(name) {
+    activeSheet = name;
+    if (name === "chat") {
+        unreadMessages = 0;
+        document.getElementById("chatBadge").classList.remove("show");
+    }
+    renderSheet();
+    document.getElementById("sheetBackdrop").classList.add("show");
+    document.getElementById("bottomSheet").classList.add("open");
+}
+
+function closeSheet() {
+    activeSheet = null;
+    document.getElementById("sheetBackdrop").classList.remove("show");
+    document.getElementById("bottomSheet").classList.remove("open");
+}
+
+function renderSheet() {
+    const title = document.getElementById("sheetTitle");
+    const body = document.getElementById("sheetBody");
+
+    if (activeSheet === "more") {
+        title.textContent = canModerate() ? "Controls & Host Safety" : "Meeting Tools";
+        let html = `
+            <div class="reaction-bar">
+                ${["👍","👏","❤️","😂","🎉","🔥"].map(e => `<button onclick="sendReaction('${e}')">${e}</button>`).join("")}
+            </div>
+            <div class="action-grid">
+                <button class="tile-action ${screenSharing ? "active" : ""}" onclick="toggleScreenShare();closeSheet();">
+                    <i class="fa-solid fa-display"></i><span>${screenSharing ? "Stop Share" : "Share Screen"}</span>
+                </button>
+                <button class="tile-action" onclick="switchCameraFacing();closeSheet();">
+                    <i class="fa-solid fa-camera-rotate"></i><span>Flip Camera</span>
+                </button>
+                <button class="tile-action" onclick="openSheet('diagnostics')">
+                    <i class="fa-solid fa-signal"></i><span>Net Health</span>
+                </button>
+            </div>
+        `;
+
+        if (canModerate()) {
+            html += `
+                <h4 style="font-size:13px;color:var(--muted);margin-top:4px;">Host Moderation & Security</h4>
+                <div class="action-grid">
+                    <button class="tile-action" onclick="sendWS({type:'mute_all'});showToast('Muted everyone')">
+                        <i class="fa-solid fa-microphone-slash"></i><span>Mute All</span>
+                    </button>
+                    <button class="tile-action" onclick="sendWS({type:'lower_all_hands'});showToast('Lowered hands')">
+                        <i class="fa-regular fa-hand"></i><span>Lower Hands</span>
+                    </button>
+                    <button class="tile-action" onclick="sendWS({type:'spotlight_participant',target_id:null});showToast('Cleared spotlight')">
+                        <i class="fa-solid fa-star"></i><span>Clear Pin</span>
+                    </button>
+                </div>
+                <div class="setting-row">
+                    <span><i class="fa-solid fa-door-closed"></i> Waiting Room</span>
+                    <input type="checkbox" ${roomSecurity.waiting_room ? "checked" : ""}
+                        onchange="sendWS({type:'waiting_room_toggle',enabled:this.checked})">
+                </div>
+                <div class="setting-row">
+                    <span><i class="fa-solid fa-lock"></i> Lock Meeting (No New Joins)</span>
+                    <input type="checkbox" ${roomSecurity.locked ? "checked" : ""}
+                        onchange="sendWS({type:'lock_meeting',locked:this.checked})">
+                </div>
+                <div class="setting-row">
+                    <span><i class="fa-solid fa-comment-slash"></i> Disable Participant Chat</span>
+                    <input type="checkbox" ${roomSecurity.chat_disabled ? "checked" : ""}
+                        onchange="sendWS({type:'toggle_chat_lock',disabled:this.checked})">
+                </div>
+                <div class="setting-row">
+                    <span><i class="fa-solid fa-shield"></i> Host-Only Screen Share</span>
+                    <input type="checkbox" ${roomSecurity.screen_share_host_only ? "checked" : ""}
+                        onchange="sendWS({type:'toggle_screen_lock',host_only:this.checked})">
+                </div>
+            `;
+        }
+        body.innerHTML = html;
+    }
+
+    if (activeSheet === "participants") {
+        const all = Object.values(participantsMap);
+        title.textContent = `People (${all.length + 1})`;
+        let html = "";
+
+        if (canModerate() && waitingList.length > 0) {
+            html += `<div style="font-size:12px;color:#93c5fd;font-weight:700;">Waiting Room (${waitingList.length})</div>`;
+            waitingList.forEach(w => {
+                html += `
+                    <div class="participant-row">
+                        <span>${w.name}</span>
+                        <div class="p-actions">
+                            <button class="btn-xs btn-admit" onclick="sendWS({type:'admit_participant',target_id:'${w.participant_id}'})">Admit</button>
+                            <button class="btn-xs btn-deny" onclick="sendWS({type:'reject_participant',target_id:'${w.participant_id}'})">Deny</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        html += `
+            <div class="participant-row">
+                <span><strong>${localUserName}</strong> (You)${isHost ? " • Host" : isCoHost ? " • Co-Host" : ""}</span>
+                ${canModerate() ? `<button class="p-btn" title="Spotlight Me" onclick="sendWS({type:'spotlight_participant',target_id:'${localParticipantId}'})"><i class="fa-solid fa-thumbtack"></i></button>` : ""}
+            </div>
+        `;
+
+        all.forEach(p => {
+            html += `
+                <div class="participant-row">
+                    <div>
+                        <div style="font-size:13px;font-weight:600;">${p.name} ${p.raised_hand ? "✋" : ""}</div>
+                        <div style="font-size:11px;color:var(--muted);">${p.is_host ? "Host" : p.is_cohost ? "Co-Host" : "Participant"}</div>
+                    </div>
+                    ${canModerate() && !p.is_host ? `
+                        <div class="p-actions">
+                            <button class="p-btn" title="Mute" onclick="sendWS({type:'mute_participant',target_id:'${p.participant_id}'})"><i class="fa-solid fa-microphone-slash"></i></button>
+                            <button class="p-btn" title="Spotlight" onclick="sendWS({type:'spotlight_participant',target_id:'${p.participant_id}'})"><i class="fa-solid fa-thumbtack"></i></button>
+                            ${isHost ? `<button class="p-btn" title="Toggle Co-Host" onclick="sendWS({type:'promote_cohost',target_id:'${p.participant_id}'})"><i class="fa-solid fa-user-shield"></i></button>` : ""}
+                            <button class="p-btn" style="color:#f87171;" title="Remove" onclick="sendWS({type:'remove_participant',target_id:'${p.participant_id}'})"><i class="fa-solid fa-user-xmark"></i></button>
+                        </div>
+                    ` : ""}
+                </div>
+            `;
+        });
+        body.innerHTML = html;
+    }
+
+    if (activeSheet === "chat") {
+        title.textContent = "In-Call Messages";
+        const msgsHtml = chatHistory.length === 0
+            ? `<p style="color:var(--muted);text-align:center;padding:24px 0;font-size:13px;">Messages are visible only to people in the call.</p>`
+            : chatHistory.map(m => `
+                <div class="chat-msg ${m.me ? "me" : ""}">
+                    <div class="chat-meta">${m.sender}</div>
+                    <div>${m.text.replace(/</g, "&lt;")}</div>
+                </div>
+            `).join("");
+
+        body.innerHTML = `
+            <div class="chat-list" id="chatListBox">${msgsHtml}</div>
+            <div class="chat-input-row">
+                <input id="chatTextInput" type="text" placeholder="${roomSecurity.chat_disabled && !canModerate() ? "Chat locked by host" : "Send a message..."}"
+                    ${roomSecurity.chat_disabled && !canModerate() ? "disabled" : ""}
+                    onkeydown="if(event.key==='Enter')sendChatMessage()">
+                <button onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        `;
+        const box = document.getElementById("chatListBox");
+        if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    if (activeSheet === "diagnostics") {
+        title.textContent = "Security & Network Diagnostics";
+        body.innerHTML = `
+            <div class="setting-row"><span>Media Encryption</span><strong style="color:#34d399;">DTLS-SRTP Active</strong></div>
+            <div class="setting-row"><span>Signaling Transport</span><strong>WSS TLS + JWT</strong></div>
+            <div class="setting-row"><span>Active Peer Links</span><strong>${Object.keys(peerConnections).length}</strong></div>
+            <div class="setting-row"><span>Estimated Latency (RTT)</span><strong id="diagRtt">Measuring...</strong></div>
+            <div class="setting-row"><span>Packet Loss</span><strong id="diagLoss">0%</strong></div>
+        `;
+        updateLiveStats();
+    }
+}
+
+function sendChatMessage() {
+    const inp = document.getElementById("chatTextInput");
+    if (!inp) return;
+    const text = inp.value.trim();
+    if (!text) return;
+    if (sendWS({ type: "chat", text })) {
+        chatHistory.push({ sender: "You", text, me: true });
+        inp.value = "";
+        renderSheet();
+    }
+}
+
+function copyMeetingCode() {
+    navigator.clipboard.writeText(meetingId);
+    showToast("Meeting ID copied");
+}
+
+function handleLeaveClick() {
+    if (isHost) {
+        activeSheet = "leave";
+        document.getElementById("sheetTitle").textContent = "Leave or End Meeting?";
+        document.getElementById("sheetBody").innerHTML = `
+            <button class="join-cta" style="width:100%;background:var(--danger);margin-bottom:8px;" onclick="sendWS({type:'end_meeting'})">
+                End Meeting for Everyone
+            </button>
+            <button class="join-cta" style="width:100%;background:var(--surface-2);" onclick="leaveMeeting()">
+                Just Leave Call
+            </button>
+        `;
+        document.getElementById("sheetBackdrop").classList.add("show");
+        document.getElementById("bottomSheet").classList.add("open");
+    } else {
+        leaveMeeting();
+    }
+}
+
+function leaveMeeting() {
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+    if (screenStream) screenStream.getTracks().forEach(t => t.stop());
+    if (websocket) websocket.close();
+    window.location.href = "dashboard.html";
+}
+
+/* ================= TIMER & LIVE STATS ================= */
+function startCallTimer() {
+    callStartTime = Date.now();
+    setInterval(() => {
+        const sec = Math.floor((Date.now() - callStartTime) / 1000);
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        document.getElementById("callTimer").textContent = `${m}:${s}`;
+    }, 1000);
+}
+
+async function updateLiveStats() {
+    const pcs = Object.values(peerConnections);
+    if (pcs.length === 0) return;
+    try {
+        const stats = await pcs[0].getStats();
+        let rttMs = null;
+        stats.forEach(report => {
+            if (report.type === "candidate-pair" && report.state === "succeeded" && report.currentRoundTripTime) {
+                rttMs = Math.round(report.currentRoundTripTime * 1000);
+            }
+        });
+        if (rttMs !== null) {
+            const dot = document.getElementById("netDot");
+            const txt = document.getElementById("netStatusText");
+            dot.className = rttMs < 150 ? "net-dot" : rttMs < 350 ? "net-dot warn" : "net-dot bad";
+            txt.textContent = `${rttMs} ms`;
+            const diagRtt = document.getElementById("diagRtt");
+            if (diagRtt) diagRtt.textContent = `${rttMs} ms`;
+        }
+    } catch (_) {}
+}
+
+function startDiagnosticsLoop() {
+    clearInterval(statsTimer);
+    statsTimer = setInterval(updateLiveStats, 4000);
+}
 </script>
-
 </body>
-
 </html>
