@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import secrets
+import os
 
 from datetime import datetime, timedelta
 
@@ -11,7 +12,11 @@ from jose import jwt
 # JWT SETTINGS
 # =========================================================
 
-SECRET_KEY = "PROJECT_X_SECRET_KEY_CHANGE_THIS_LATER_123456789"
+# Set SECRET_KEY in the hosting provider's environment variables.
+# The fallback is for local development only and must not be used in production.
+SECRET_KEY = os.getenv("SECRET_KEY", "LOCAL-ONLY-CHANGE-ME-NULL-MEETING")
+if SECRET_KEY == "LOCAL-ONLY-CHANGE-ME-NULL-MEETING" and os.getenv("RENDER"):
+    raise RuntimeError("Set a strong SECRET_KEY environment variable before deployment.")
 
 ALGORITHM = "HS256"
 
