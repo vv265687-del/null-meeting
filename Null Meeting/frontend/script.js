@@ -1,4 +1,4 @@
-const API_URL = "[https://null-meeting-backend.onrender.com](https://null-meeting-backend.onrender.com)";
+const API_URL = "https://null-meeting.onrender.com";
 
 /* =====================================================
    MOBILE MENU
